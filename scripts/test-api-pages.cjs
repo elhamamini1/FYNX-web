@@ -145,16 +145,63 @@ assert.equal(sizing.position_size, '0.33');
 assert.equal(sizing.actual_risk_amount, '99.00');
 riskPage.window.close();
 
-// The home page example must give the engine's own answer for every risk it offers, and show the request that produced it.
+// The home page calculates with the server's code. The bundle must match its sources, and every number shown must be the engine's own.
 {
-  const page = new JSDOM(fs.readFileSync(path.join(root, 'api/index.html'), 'utf8'), {runScripts: 'outside-only'}), w = page.window, d = w.document, select = d.getElementById('risk-budget');
+  const {bundle, target} = require('./build-live-engine.cjs');
+  assert.equal(fs.readFileSync(target, 'utf8'), bundle(), 'api/live-engine.js is out of date. Run: npm run build:live-engine');
+  const live = require('../lib/live-engine/index.cjs'), engine = require('../backend/developer-engine.cjs');
+  // The gateway's own dispatch, written out because developer-api.cjs needs the Firebase runtime.
+  const analytics = require('../backend/developer-analytics.cjs'), server = {
+    risk: engine.risk, indicators: analytics.indicator, portfolio: analytics.portfolio, markets: require('../backend/developer-markets.cjs').markets,
+    finance: require('../backend/developer-finance.cjs').finance, options: require('../backend/developer-options.cjs').options,
+    ...Object.fromEntries(['journal', 'simulation', 'plan'].map(group => [group, (name, input) => trader.trader(group, name, input)]))
+  };
+  const example = route => spec.paths['/v1/' + route].post.requestBody.content['application/json'].example || {};
+  assert.equal(live.routes.length, 41);
+  for (const route of live.routes) {
+    const [group, name] = route.split('/');
+    assert.deepEqual(live.run(route, example(route)), {status: 200, result: server[group](name, example(route))}, route + ' matches the server');
+  }
+  assert.equal(live.run('risk/position-size', {}).status, 422);
+  assert.equal(live.run('markets/fx', {}).status, 404, 'source-backed routes are never answered in the browser');
+  const page = new JSDOM(fs.readFileSync(path.join(root, 'api/index.html'), 'utf8'), {runScripts: 'outside-only', url: 'https://www.fynxfinanceworld.com/api/'}), w = page.window, d = w.document, get = id => d.getElementById(id);
+  // Product results are the documented examples' real answers.
+  const at = (value, keys) => keys.split('.').reduce((v, k) => v[k], value);
+  const samples = [...d.querySelectorAll('[data-sample]')];
+  assert.equal(samples.length, 10);
+  for (const node of samples) {
+    let result;
+    if (node.dataset.sample === 'propfirm/events') {
+      const event = spec.paths['/v1/propfirm/accounts/{account_id}/events'].post.requestBody.content['application/json'].example, rules = engine.rules(example('propfirm/rule-sets')), time = Date.parse(event.timestamp);
+      result = engine.event(engine.account(rules, new Date(time - 1000).toISOString()), rules, event, time);
+    } else result = live.run(node.dataset.sample, example(node.dataset.sample)).result;
+    assert.equal(node.textContent, String(at(result, node.dataset.path)), node.dataset.sample);
+  }
+  // Prices on the page are the plans the server enforces.
+  const {PLANS} = require('../backend/developer-plans.cjs');
+  for (const id of ['free', 'developer', 'business']) {
+    const cells = [...d.querySelectorAll(`[data-plan=${id}] td`)].map(td => td.textContent), plan = PLANS[id];
+    assert.deepEqual(cells, ['$' + plan.monthlyPrice, plan.monthlyCalls.toLocaleString('en-US'), String(plan.rps), plan.overageBlockCents === null ? 'Not billed' : '$' + (plan.overageBlockCents / 100).toFixed(2)], id);
+  }
+  const written = [get('bench-value').textContent, get('bench-json').textContent];
+  w.TextEncoder = TextEncoder;
+  w.eval(fs.readFileSync(target, 'utf8') + ';window.FynxLive=FynxLive;');
+  w.eval(fs.readFileSync(path.join(root, 'api/request-builder.js'), 'utf8').replace('setup().catch', '0 && setup().catch'));
   w.eval(fs.readFileSync(path.join(root, 'api/platform.js'), 'utf8'));
-  for (const option of select.options) {
-    select.value = option.value; select.onchange();
-    const sample = d.querySelector('[data-example="curl"] code').textContent, input = JSON.parse(sample.match(/-d '([\s\S]+)'/)[1]), real = require('../backend/developer-engine.cjs').risk('position-size', input), shown = JSON.parse(d.getElementById('risk-json').textContent).result;
-    assert.equal(input.risk_percent, String(parseFloat(option.value)));
-    for (const key of ['position_size', 'units', 'risk_amount', 'actual_risk_amount']) assert.equal(shown[key], real[key], `${option.value}: ${key} matches the engine`);
-    assert.equal(d.getElementById('risk-result').textContent, real.position_size + ' lots');
+  assert.deepEqual([get('bench-value').textContent, get('bench-json').textContent], written, 'the example without JavaScript is the same answer');
+  const view = name => d.querySelector(`[data-bench-view=${name}]`).click();
+  for (const tab of d.querySelectorAll('[data-case]')) {
+    tab.click();
+    assert.equal(tab.getAttribute('aria-selected'), 'true');
+    for (const end of ['min', 'max']) {
+      for (const input of d.querySelectorAll('#bench-inputs input')) { input.value = input[end]; input.dispatchEvent(new w.Event('input')); }
+      view('curl');
+      const input = JSON.parse(get('bench-json').textContent.match(/--data '([\s\S]+)'/)[1]), route = get('bench-route').textContent.replace('POST /v1/', '');
+      view('response');
+      const shown = JSON.parse(get('bench-json').textContent);
+      assert.equal(shown.status, 200, tab.dataset.case + ' accepts its own ' + end + ' values: ' + JSON.stringify(shown.error));
+      assert.deepEqual(shown, JSON.parse(JSON.stringify(live.run(route, input))), tab.dataset.case);
+    }
   }
   w.close();
 }
