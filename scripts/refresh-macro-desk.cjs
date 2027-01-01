@@ -126,14 +126,18 @@ function parseBoE(text) {
 }
 function boeDate(ms) { const d = new Date(ms); return `${String(d.getUTCDate()).padStart(2, '0')}/${Object.keys(MONTHS)[d.getUTCMonth()]}/${d.getUTCFullYear()}`; }
 
+// Treasury publishes one file per year, and the new one appears with the first trading day of January.
+// Until then the previous year's file is complete, so a missing new file is not a failure.
+async function fetchTreasury(now, text = fetchText) {
+  const date = new Date(now), year = date.getUTCFullYear(), rows = [];
+  const url = y => `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${y}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${y}&page&_format=csv`;
+  try { rows.push(...parseTreasury(await text(url(year)))); }
+  catch (error) { if (date.getUTCMonth() > 0 || date.getUTCDate() > 7) throw error; }
+  if (date.getUTCMonth() < 3) rows.push(...parseTreasury(await text(url(year - 1))).filter(r => Date.parse(r.date) > now - 120 * DAY));
+  return rows;
+}
 async function fetchCurve(area, now) {
-  const year = new Date(now).getUTCFullYear();
-  if (area === 'US') {
-    const url = y => `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${y}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${y}&page&_format=csv`;
-    const rows = parseTreasury(await fetchText(url(year)));
-    if (new Date(now).getUTCMonth() < 3) rows.push(...parseTreasury(await fetchText(url(year - 1))).filter(r => Date.parse(r.date) > now - 120 * DAY));
-    return rows;
-  }
+  if (area === 'US') return fetchTreasury(now);
   if (area === 'EA') return parseECB(await fetchText(`https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_C.SV_C_YM.${EA_TENORS.join('+')}?lastNObservations=${HISTORY_DAYS}&format=csvdata`, {headers: {Accept: 'text/csv'}}));
   if (area === 'JP') {
     const recent = parseMOF(await fetchText('https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv'));
@@ -409,4 +413,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(error => { console.error(error); process.exit(1); });
-module.exports = {parseBook, parseCSV, parseTreasury, parseECB, parseMOF, parseBoE, japaneseDate, fedOdds, fetchFed, mergeHistory, contractSymbol, build, CB_EVENT, fetchRates, latestRates};
+module.exports = {parseBook, parseCSV, parseTreasury, parseECB, parseMOF, parseBoE, japaneseDate, fedOdds, fetchFed, mergeHistory, contractSymbol, build, CB_EVENT, fetchRates, fetchTreasury, latestRates};

@@ -20,6 +20,13 @@ test('ECB, MOF and BoE parsers', () => {
   const boe = P.parseBoE('DATE,IUDSNPY,IUDMNPY,IUDLNPY\n06 Nov 2026,4.77,5.11,5.42\n');
   assert.deepEqual(boe, [{date: '2026-11-06', values: {'5Y': 4.77, '10Y': 5.11, '20Y': 5.42}}]);
 });
+test('the Treasury curve survives the first days of January, before the new yearly file exists', async () => {
+  const csv = 'Date,"1 Mo","3 Mo","6 Mo","1 Yr","2 Yr","5 Yr","10 Yr","30 Yr"\n12/31/2026,4.37,4.46,4.66,4.82,4.98,5.04,5.21,5.59\n01/05/2026,1,1,1,1,1,1,1,1\n';
+  const text = async url => { if (url.includes('/2027/')) throw new Error('HTTP 404'); return csv; };
+  assert.deepEqual((await P.fetchTreasury(Date.parse('2027-01-01T01:00:00Z'), text)).map(r => r.date), ['2026-12-31']);
+  await assert.rejects(P.fetchTreasury(Date.parse('2027-01-09T01:00:00Z'), text), /404/, 'after the first week it is a real failure');
+  await assert.rejects(P.fetchTreasury(Date.parse('2027-01-02T01:00:00Z'), async () => { throw new Error('HTTP 500'); }), /500/, 'the old file is still required');
+});
 test('policy rates fall back to the BIS bulk file without going backwards', async () => {
   const { parseBulk } = require('../../scripts/refresh-positioning.cjs');
   const now = Date.parse('2026-12-31T12:00:00Z'), areas = ['US', 'XM', 'GB', 'JP', 'CH', 'CA', 'AU', 'NZ'];
