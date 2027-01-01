@@ -75,7 +75,7 @@
       border-radius:16px;
       padding:1rem;
     }
-    input,select{
+    .panel :is(input,select){
       width:100%;
       padding:.8rem;
       margin-top:.4rem;
@@ -84,7 +84,7 @@
       background:transparent;
       color:var(--text);
     }
-    button{
+    .panel button{
       margin-top:1rem;
       padding:.8rem;
       border:none;
@@ -218,16 +218,16 @@
       <div class="panel" id="calc-inputs" tabindex="-1">
         <h3>Inputs</h3>
 
-        <label>Position Type</label>
+        <label for="type">Position Type</label>
         <select id="type" aria-label="Trade direction">
           <option value="buy">Buy (Long)</option>
           <option value="sell">Sell (Short)</option>
         </select>
 
-        <label>Entry Price</label>
+        <label for="entry">Entry Price</label>
         <input id="entry" aria-label="Entry price" type="number" inputmode="decimal" value="1.1000">
 
-        <label>Lot Size</label>
+        <label for="lot">Lot Size</label>
         <input id="lot" aria-label="Lot size" type="number" inputmode="decimal" value="1">
 
         <label for="pipSize">Pip size</label>
@@ -240,10 +240,10 @@
         <input id="pipValue" aria-label="Pip value per 1 lot in dollars" type="number" inputmode="decimal" value="10" min="0" step="any">
         <div class="be-hint">$10 for pairs quoted in USD (EURUSD, GBPUSD). For USDJPY it is 1,000 ÷ price (about $6.67 at 150.00). The <a href="/tools/pip">Pip calculator</a> works it out for other pairs.</div>
 
-        <label>Spread (pips)</label>
+        <label for="spread">Spread (pips)</label>
         <input id="spread" aria-label="Spread in pips" type="number" inputmode="decimal" value="1">
 
-        <label>Round-trip commission for this position ($)</label>
+        <label for="commission">Round-trip commission for this position ($)</label>
         <input id="commission" aria-label="Commission" type="number" inputmode="decimal" value="7">
 
         <div class="scenario-actions">

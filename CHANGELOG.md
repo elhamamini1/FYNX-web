@@ -1,5 +1,15 @@
 # Changelog
 
+## 2027-01-01: Review of Trading & finance tools and Advanced workspaces (24 pages)
+
+- Currency converter: "Use the ECB daily rate" loads the latest European Central Bank reference rate with its date. It fills an empty exchange rate, or the comparison field when a provider's rate is already typed. Replies that are old, future-dated or for another currency are refused.
+- Pip, Risk/reward, Crypto, Stock and Options: "Fill in an example" on a blank form (`assets/js/example-values.js`). It never replaces a typed number.
+- Plans page (`/pro`): same header as the rest of the site.
+- Calculators, workspace guides and learning guides no longer show a second, older row of links under the header.
+- Advanced workspaces: the page said a tool could be previewed for free, but Run needs a membership. The text now says so.
+- Fibonacci: shared footer. Break-even: its form styles no longer reach the header and other buttons, and labels select their fields. Risk/reward: removed a developer note. Scenario comparison: shorter search description.
+- Tests: `scripts/test-page-content.cjs`, `scripts/test-currency-result-freshness.cjs`.
+
 ## 2027-01-01: Review of Markets & research and News & learning (25 pages)
 
 - Market strip: index closes were labelled "Stale" because the provider name was not passed to the quote check. They now read "Market closed · Last close". Other markets read "Last quote" until the source flags them or five days pass.

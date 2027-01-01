@@ -248,3 +248,13 @@ html body .fp-group .fp-more[hidden]{display:none}
 .fp-directory #products-more-tools a{color:#eef5f0!important}
 @media(max-width:1100px){.fp-directory #products-websites ul{grid-template-columns:repeat(3,minmax(0,1fr))}.fp-directory #products-more-tools ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.fp-directory #products-websites ul{grid-template-columns:minmax(0,1fr)}.fp-directory #products-more-tools ul{grid-template-columns:minmax(0,1fr)}}
+/* "Fill in an example" under calculators that start empty (example-values.js) */
+.calc-example{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 0;font-size:14px}
+.calc-example[hidden]{display:none}
+html body .calc-example button{margin:0;width:auto;cursor:pointer}
+/* Calculators and tool guides kept a second, older header. The shared header and the breadcrumb cover its links. */
+html body>.fw-compact+header:is(.discovery-header,:has(+main.calculator-page),:has(a[href$="#tools"])){display:none}
+html body[data-fynx-layout] .tool-profile.tool-profile .tool-profile-hero.tool-profile-hero h1{font-size:clamp(32px,3.4vw,44px)!important;line-height:1.1!important}
+/* This one stays as the "Back to Top" target, without its row of links. */
+html body>.fw-compact~.site-resource-header{height:0!important;min-height:0!important;margin-block:0!important;padding:0!important;border:0!important;overflow:hidden}
+html body>.fw-compact~.site-resource-header>*{display:none!important}

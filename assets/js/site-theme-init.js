@@ -24,7 +24,7 @@
       link.href = href;
       document.head.append(link);
     }
-  } else if (!/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:pro|terminal|funded)(?:[./-]|$)/i.test(location.pathname)) {
+  } else if (!/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:terminal|funded)(?:[./-]|$)/i.test(location.pathname)) {
     // Public pages: the server-rendered masthead is an older fallback. Cover it with a plain bar of the final size
     // (terminal-header.css) until the shared header mounts, so the old design never shows first.
     // terminal-header.js clears this. fynx-public stays: terminal-header.css uses it to hold the header's final size.

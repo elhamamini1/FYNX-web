@@ -220,7 +220,7 @@
     }
     // Research desks keep their source notes in a footer inside the page. The shared footer follows the page.
     const main = body.querySelector('main');
-    const inner = !foot && body.hasAttribute('data-fynx-terminal') && main;
+    const inner = !foot && (body.hasAttribute('data-fynx-terminal') || body.querySelector('.fw-compact')) && main;
     if (inner) { foot = create('footer'); main.after(foot); }
     if (!foot) return;
     const legal = foot.querySelector('[data-fynx-legal]') || create('div', 'fynx-legal');

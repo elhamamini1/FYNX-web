@@ -83,3 +83,35 @@ test('Research desks with their own source notes still end with the shared foote
     dom.window.close();
   }));
 });
+test('A calculator without its own footer gets the shared one, and the embedded copy does not', async () => {
+  const {JSDOM} = require('jsdom');
+  const html = read('tools/fibonacci.html').replace(/<script[\s\S]*?<\/script>/g, '');
+  assert.doesNotMatch(html, /<footer/);
+  const dom = new JSDOM(html, {url: 'https://fynxnews.com/tools/fibonacci', runScripts: 'outside-only'});
+  dom.window.eval(read('assets/js/company-products.js'));
+  await new Promise(resolve => dom.window.addEventListener('load', resolve));
+  assert(dom.window.document.querySelector('#fynx-footer'));
+  dom.window.close();
+});
+test('Calculator examples name real fields, fill blank forms only and then calculate', () => {
+  const {JSDOM} = require('jsdom');
+  for (const tool of ['pip', 'risk-reward', 'crypto', 'stock', 'options']) {
+    const html = read(`tools/${tool}.html`);
+    assert.match(html, /assets\/js\/example-values\.js/, tool);
+    const dom = new JSDOM(html.replace(/<script[\s\S]*?<\/script>/g, ''), {runScripts: 'outside-only'}), doc = dom.window.document;
+    dom.window.eval(read('assets/js/example-values.js'));
+    const line = doc.querySelector('[data-calc-example]'), values = Object.entries(JSON.parse(line.dataset.calcExample));
+    assert.equal(line.hidden, false, tool);
+    let runs = 0; doc.getElementById(line.dataset.calcRun).addEventListener('click', () => runs++);
+    const first = doc.getElementById(values[0][0]);
+    first.value = '7'; line.querySelector('button').click();
+    assert.deepEqual([first.value, runs], ['7', 0], tool + ' replaced a typed value');
+    first.value = ''; line.querySelector('button').click();
+    for (const [id, value] of values) assert.equal(doc.getElementById(id).value, value, tool + ' ' + id);
+    assert.equal(runs, 1, tool);
+    dom.window.close();
+  }
+});
+test('The plans page uses the shared public header', () => {
+  for (const file of ['assets/js/terminal-header.js', 'assets/js/site-theme-init.js']) assert.match(read(file), /\(\?:terminal\|funded\)\(\?:\[/, file);
+});
