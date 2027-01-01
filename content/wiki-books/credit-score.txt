@@ -1,0 +1,119 @@
+What it is | A number that estimates how likely you are to repay on time
+Common US range | 300 to 850
+Most used US model | FICO, with VantageScore as the main rival
+Largest factor | Payment history, 35% of a FICO Score[^fico]
+Second largest | Amounts owed, 30%[^fico]
+US credit bureaus | Equifax, Experian and TransUnion
+Not included | Income, savings, age, race, religion, marital status
+Cost to check your own | Free in many places, and it does not lower your score
+
+## A number about one question
+A credit score does not say whether you are rich, clever or good. It answers one narrow question: out of a hundred people with records like yours, how many will fall seriously behind on a debt in the next two years? A higher number means fewer.
+Before scores, a bank manager decided by interview. That was slow, and it let prejudice in. In 1989 a company now called FICO introduced a general score that any US lender could buy. Scores made lending faster and more equal in some ways. They also carry forward the effects of past unfairness, because people who never had access to credit have thin records.
+
+## What goes into it
+@chart fico
+| Factor | Weight | What helps | What hurts |
+| Payment history | 35% | Every bill on time | Payments 30 days late or more, collections, bankruptcy |
+| Amounts owed | 30% | Using little of your limits | Cards close to the limit |
+| Length of history | 15% | Old accounts | Everything opened last year |
+| New credit | 10% | Few applications | Many in a short time |
+| Credit mix | 10% | Cards and installment loans handled well | Little by itself |
+These are FICO’s published weights for people in general.[^fico] For someone with a short history they can differ. The St. Louis Fed describes the same five groups and the myths around them.[^stlouis-credit]
+How late matters. A payment 90 days late does more harm than one that is 60 days late, which does more than 30.[^experian] Recent trouble weighs more than old trouble.
+
+## Utilization, the fastest lever
+[[credit-utilization|Utilization]] is your card balance divided by your card limit. With a $900 balance and a $3,000 limit, it is 30%.
+| Balance on a $3,000 limit | Utilization | How a lender may see it |
+| $0 to $300 | 0% to 10% | Very good |
+| $300 to $900 | 10% to 30% | Good |
+| $900 to $1,500 | 30% to 50% | Worth watching |
+| Above $2,700 | Above 90% | Close to the edge |
+Card companies usually report the balance on your statement date, not after you pay. So someone who spends $2,800 and pays in full every month can still look stretched. Paying part of it before the statement closes fixes that. In most models utilization has no memory. Bring it down and the score can recover within a month or two.
+
+## What the ranges mean
+| FICO range | Usual name | What to expect |
+| 800 to 850 | Exceptional | The best offers |
+| 740 to 799 | Very good | Nearly the best offers |
+| 670 to 739 | Good | Approved for most things |
+| 580 to 669 | Fair | Approved at higher rates |
+| 300 to 579 | Poor | Often refused, or a deposit is needed |
+Above about 760, extra points rarely change the rate. There is no prize for 850.
+You have many scores, not one. Each bureau may hold different data, and there are versions for cards, cars and mortgages. Differences of 20 or 30 points are normal.
+
+## What a score costs or saves
+Two people borrow $300,000 for 30 years.
+| Measure | Strong score | Weaker score |
+| Rate offered | 7.0% | 7.5% |
+| Monthly payment | $1,996 | $2,098 |
+| Extra over 30 years | | About $36,600 |
+On a $30,000 car loan over five years, 7% costs $5,642 in interest and 12% costs $10,040. In the US a score can also affect a rental application, a deposit for electricity and, in many states, the price of car insurance.
+
+## Report and score are different things
+The report is the evidence, and the score is the verdict. Your report lists accounts, balances, limits, late payments, collections and who has looked. US law gives you free reports from the three bureaus through AnnualCreditReport.com.
+Read each one for:
+- Accounts you do not recognize.
+- Payments marked late that were on time.
+- Debts that are not yours, often from someone with a similar name.
+- Old debts that should have disappeared.
+- Limits shown lower than they are, which raises your utilization.
+If you find a mistake, write to the bureau and to the company that reported it, and include proof. In the US the bureau normally has 30 days to investigate. It is free, and you do not need to pay anyone to do it.
+
+## How long bad news stays
+| Item in a US report | Usual time |
+| Late payment | 7 years |
+| Collection account | 7 years |
+| Chapter 13 bankruptcy | 7 years |
+| Chapter 7 bankruptcy | 10 years |
+| Hard inquiry | 2 years, with an effect for about 1 |
+| Good accounts after closing | Up to 10 years |
+The damage fades long before the record disappears. Someone with one late payment and two good years since can have a healthy score.
+
+## Soft and hard checks
+A soft check happens when you look at your own score, or a company prepares an offer. It has no effect. A hard check happens when you apply. One usually costs a few points. When you compare mortgages, car loans or student loans, the models count several applications within a short window, 14 to 45 days depending on the version, as one. Shop around without fear, and do it quickly.
+
+## Starting from zero
+No history means no score, which is a problem that feeds itself. Ways in include:
+- A secured card. You leave a deposit, often $200, and it becomes your limit.
+- Becoming an authorized user on the card of someone careful.
+- A credit-builder loan. The bank holds the money while you make payments, then gives it to you.
+- Services that report rent and phone bills.
+Use the card for one small bill, set up automatic payment in full, and wait. A first FICO Score usually needs one account that is at least six months old.
+
+## A plan for a low score
+| When | What to do |
+| Today | Set up automatic minimum payments on everything |
+| This week | Get all three reports and dispute mistakes |
+| This month | Pay down the card closest to its limit |
+| Next 3 months | No new applications |
+| 6 months | Ask for a higher limit, and do not use it |
+| 1 to 2 years | Let time work. Recent good months push old bad ones aside |
+Be careful with anyone who promises to remove true information or to give you a new identity. The first is impossible and the second is fraud.
+
+## Myths
+- **Checking my score lowers it.** It does not.
+- **I must carry a balance.** You do not. Pay in full and pay no interest.
+- **Closing old cards helps.** It often hurts, because your total limit shrinks.
+- **A higher income raises my score.** Income is not in the report.
+- **Married couples share a score.** Each person has their own. Joint accounts appear on both.
+- **Paying a collection erases it.** It may be marked as paid and stay. Newer models ignore paid collections.
+
+## Outside the United States
+| Country | How it works |
+| United Kingdom | Three main agencies with different scales. Lenders use their own scores |
+| Canada | 300 to 900 |
+| India | CIBIL score from 300 to 900 |
+| Germany | SCHUFA collects records and gives a score |
+| France | No general score. A central register lists people who have failed to pay |
+| Australia | Scores up to 1,000 or 1,200 depending on the agency |
+A score does not travel. If you move country, you usually start again.
+
+## Questions people ask
+? How quickly can I raise my score?
+Lower card balances can show within weeks. Recovering from missed payments takes many months, and from bankruptcy, years.
+? Does paying off a loan hurt?
+It can cause a small, short drop because an active account has closed. It is still worth it.
+? Can an employer see my score?
+In the US, some employers may see a version of your report, with your permission. They do not see the score.
+? Should I freeze my credit?
+A freeze stops new accounts being opened in your name. In the US it is free, and you can lift it when you need to apply. It does not affect your score. See [[fraud-protection]].

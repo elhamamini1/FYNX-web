@@ -1,0 +1,108 @@
+What it is | The price of using someone else’s money
+Shown as | A percentage of the amount for a period, usually a year
+US policy rate | 4.00% to 4.25% since December 2026[^fomc-dec-2026]
+US 30-year mortgage | 7.25% on average on December 31, 2026[^freddie]
+For loans, compare | APR, which adds many fees
+For savings, compare | APY, which adds compounding
+Smallest unit in the news | The basis point, one hundredth of one percent
+
+## Rent for money
+If you borrow a car, you pay rent and give the car back. If you borrow $10,000, you pay interest and give the $10,000 back. The rate is the rent, as a percentage.
+The lender charges for four things.
+| Part | Why it is there | Rough size today |
+| Waiting | The lender could have used the money now | 1% to 2% |
+| Inflation | The money returned will buy less | What people expect, often 2% to 4% |
+| Risk of not being repaid | Some borrowers fail | From almost 0% to more than 20% |
+| Time and hassle | Long loans and small loans cost more to hold | Varies |
+Add them up and you can explain almost any rate. A government that is sure to pay gives you the first two. A credit card has a large third part, because nothing backs the loan.
+
+## Who sets it
+No one sets all rates. The [[federal-reserve|central bank]] controls the shortest one, overnight loans between banks. Everything longer is decided by people buying and selling.
+| Rate | Set mainly by |
+| Overnight, or [[policy-rate|policy rate]] | The central bank |
+| Savings accounts | Banks, following the policy rate slowly |
+| Credit cards | Policy rate plus a wide margin |
+| Car loans | Medium-term yields and your credit record |
+| 30-year mortgage | Long-term bond yields plus a margin |
+| Company bonds | Government yields plus a [[credit-risk|credit]] premium |
+This is why the central bank can cut and mortgage rates can rise in the same month. If investors fear that the cut will bring inflation, they ask for more on long loans.
+
+## Simple and compound
+[[simple-interest|Simple interest]] is worked out on the original sum only. [[compound-interest|Compound interest]] is worked out on the sum plus the interest already added.
+| After | $10,000 at 7%, simple | $10,000 at 7%, compound |
+| 1 year | $10,700 | $10,700 |
+| 10 years | $17,000 | $19,672 |
+| 20 years | $24,000 | $38,697 |
+| 30 years | $31,000 | $76,123 |
+They are the same in year one and worlds apart in year thirty.
+
+## Rates that look the same and are not
+- **Nominal rate.** The headline number, with no fees and no compounding.
+- **[[apr|APR]].** For loans. It includes many of the fees, so it is closer to the real cost.
+- **[[apy|APY]].** For savings. It includes compounding. A 5% rate added monthly gives an APY of 5.12%.
+- **Introductory rate.** Low for a few months. Read what comes next.
+- **Flat rate.** Used in some countries. Interest is charged on the full original sum for the whole term, even as you repay. A flat 6% can cost about the same as a normal 11%.
+- **Real rate.** What is left after inflation. At 7.25% with prices rising 3.7%, the real cost of a loan is about 3.4%.
+
+## Fixed or variable?
+| Measure | Fixed | Variable |
+| Payment | Stays the same | Moves with a reference rate |
+| You gain if | Rates rise | Rates fall |
+| Starting rate | Usually higher | Usually lower |
+| Suits | People who need certainty | People who can absorb an increase or repay soon |
+A variable rate has two parts, for example a reference rate such as SOFR plus 2 points. The reference moves, and the margin does not. Check how often it resets and whether there is a limit, called a cap.
+To test yourself, work out the payment with a rate 2 points higher. If that breaks your budget, the loan is too large or the rate should be fixed.
+
+## What a point is worth
+@chart loan-rate
+On a $300,000 loan over 30 years, each extra percentage point adds roughly $165 to $205 a month. Going from 6% to 7% costs $197 more a month, or about $71,000 over the whole term.
+Rates matter less on short loans. On $10,000 over two years, the difference between 6% and 7% is less than $5 a month. That is why people rightly spend days comparing mortgages and minutes comparing small loans.
+
+## Interest rates and everything else
+@photo ecb
+| When rates rise | What tends to happen | Why |
+| [[bonds|Bond prices]] | Fall | New bonds pay more, so old ones are worth less |
+| [[stocks|Shares]] | Under pressure | Future profits are worth less today, and debt costs more |
+| House prices | Slow or fall | Buyers can afford smaller loans |
+| Currency | Often rises | Foreign money comes for the higher return |
+| Savings | Earn more | Banks compete for deposits, slowly |
+| Companies | Invest less | Fewer projects beat the cost of money |
+| Jobs | Weaken, with a delay | Less spending means less hiring |
+| [[inflation|Inflation]] | Slows, with a longer delay | Demand cools |
+The idea behind the second line is [[time-value-of-money|the time value of money]]. A payment of $1,000 due in ten years is worth about $676 today at 4% and $614 at 5%. Nothing about the payment changed. Only the rate did.
+
+## The yield curve
+Ask the market for the rate on one-year, five-year and thirty-year government loans, and draw a line through the answers. Normally it slopes up. When it slopes down, short loans cost more than long ones, which means investors expect rates to fall, usually because they expect a weaker economy. In the US, a downward slope has come before most recent recessions, with a delay that varies from a few months to two years.
+
+## Very low, zero and below
+After 2008 many central banks cut rates close to zero. Switzerland, Denmark, Sweden, Japan and the euro area went slightly below. Banks paid to keep money at the central bank, and some investors bought bonds knowing that they would get back a little less. It showed that zero is not a hard floor, because storing billions in cash is expensive too. By 2024 all of them had returned to zero or above.
+
+## A long view
+| Date | Rate |
+| About 1750 BC | The Code of Hammurabi sets limits on interest for grain and silver loans |
+| Middle Ages | Church law forbids interest, and lenders find ways around it |
+| 1694 | The Bank of England lends to the government at 8% |
+| 1981 | The US policy rate nears 20% and the average 30-year mortgage passes 18% |
+| 2008 to 2015 | US policy rate close to zero |
+| 2020 to 2022 | Near zero again |
+| 2021 | The US 30-year mortgage falls below 3%, the lowest on record |
+| 2026 | The policy rate rises twice, to 4.00% to 4.25%[^fomc-dec-2026] |
+Islamic law forbids interest. [[islamic-finance|Islamic finance]] uses leasing, shared ownership and resale instead.
+
+## Getting a better rate
+- Improve your [[credit-score|credit score]] before a large loan, not after.
+- Ask at least three lenders on the same day and compare the APR.
+- Offer security or a larger deposit.
+- Shorten the term if you can afford the payment.
+- On savings, check once a year. Banks often leave old accounts on old rates.
+- Repay the most expensive debt first. Paying off a 22% card is a certain 22% return.
+
+## Questions people ask
+? What is a basis point?
+One hundredth of a percentage point. A rise from 4.00% to 4.25% is 25 basis points. See [[basis-point]].
+? Is a move from 4% to 5% a rise of 1%?
+It is one percentage point, and 25% in relative terms. News reports often mix them up.
+? What is the prime rate?
+The base rate US banks quote for strong customers, normally 3 points above the top of the Fed’s range. Many cards and credit lines are tied to it.
+? Should I wait for rates to fall before buying a house?
+No one can forecast rates reliably. Work out whether you can afford today’s payment. If rates fall later, you may be able to [[refinancing|refinance]].

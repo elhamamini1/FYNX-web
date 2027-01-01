@@ -1,0 +1,102 @@
+What it is | Using borrowed money or fixed costs to make results bigger
+Works | In both directions, for gains and for losses
+Two main kinds | Financial leverage and operating leverage
+Simple measure | Assets divided by your own money
+US limit on new stock purchases | You may borrow up to 50%[^finra-margin]
+US minimum afterward | Your own share must stay at 25% or more[^finra-margin]
+Main danger | Being forced to sell at the worst moment
+
+## The lever
+Archimedes is said to have claimed that with a long enough lever he could move the world. A financial lever is the same tool. A small push on one side creates a large movement on the other, and it does not care which way you push.
+You have $20,000. You buy something worth $20,000 and it rises 10%. You earn $2,000, or 10%. Now you borrow $80,000 as well and buy something worth $100,000. The same 10% rise earns $10,000, or 50% of your own money. The same 10% fall loses $10,000, and half your savings are gone.
+@chart equity-return
+| Your money | Borrowed | Total | Leverage | Fall that wipes you out |
+| $100,000 | $0 | $100,000 | 1 time | 100% |
+| $50,000 | $50,000 | $100,000 | 2 times | 50% |
+| $20,000 | $80,000 | $100,000 | 5 times | 20% |
+| $10,000 | $90,000 | $100,000 | 10 times | 10% |
+| $4,000 | $96,000 | $100,000 | 25 times | 4% |
+The last column is simply 1 divided by the leverage. It is the most useful number on the page.
+
+## When borrowing helps
+Borrowing adds to your return only if the asset earns more than the loan costs.
+| Asset earns | Loan costs 6% | Return on your money at 2 times leverage |
+| 10% | Gain of 4 points on borrowed money | 14% |
+| 6% | No effect | 6% |
+| 2% | Loss of 4 points | −2% |
+| −10% | Loss of 16 points | −26% |
+The formula is: return on your money = asset return × leverage − loan rate × (leverage − 1). At 2 times leverage with a 10% asset and a 6% loan, 20% − 6% = 14%.
+Notice the third line. The asset made a profit and you still lost money.
+
+## Leverage you already know
+A [[mortgage]] is the most common example. A buyer pays $50,000 down on a $250,000 house, which is five times leverage. If the price rises 10%, the $25,000 gain is half of the deposit. If it falls 20%, the deposit is gone on paper.
+Yet homeowners survive falls that destroy traders. There are two reasons. The bank does not phone each morning to ask what the house is worth, and as long as the payments arrive the loan stays in place. The danger in leverage is less about the fall itself than about being forced to act on it.
+
+## Margin: borrowing against shares
+@photo wall
+A [[margin-loan|margin loan]] lets you buy shares with money from your broker, using the shares as security. In the US you may borrow up to half the price of a new purchase, and your own share of the account must afterward stay at 25% or more. Brokers may ask for more.[^finra-margin]
+Work through an example. You put in $10,000, borrow $10,000 and buy shares worth $20,000.
+| Shares are worth | You owe | Your money | Your share |
+| $20,000 | $10,000 | $10,000 | 50% |
+| $16,000 | $10,000 | $6,000 | 37.5% |
+| $13,333 | $10,000 | $3,333 | 25%, a margin call |
+| $10,000 | $10,000 | $0 | 0% |
+A fall of one-third triggers the [[margin-call|margin call]]. By then you have lost two-thirds of your money. You must add cash or the broker sells your shares. It can sell without calling you first, and it can choose which shares to sell.[^sec-margin] Interest is added the whole time.
+
+## Leverage without a loan
+Some contracts give a large position for a small deposit, so the borrowing is built in.
+| Product | How the leverage arises | Typical size |
+| [[futures|Futures]] | A deposit controls the whole contract | 10 to 20 times or more |
+| Retail forex | Margin on currency pairs | Up to 30 times in the EU, 50 in the US |
+| [[options|Options]] | The premium controls 100 shares | Varies, and the buyer’s loss is limited |
+| [[contract-for-difference|CFDs]] | A deposit on the price change | 2 to 30 times in the EU |
+| Leveraged ETFs | The fund resets its exposure every day | 2 or 3 times the daily move |
+Leveraged ETFs hide a surprise. Take an index that falls 10% and then rises 11.1%, which brings it back to where it started. A fund with double the daily move falls 20% and then rises 22.2%. It ends at 97.8. The more the market swings, the more such funds lose along the way, even if the index goes nowhere.
+
+## Leverage in a company
+[[financial-leverage|Financial leverage]] comes from debt. Two companies have the same $10 million of assets.
+| Measure | No debt | $6 million of debt at 7% |
+| Owners’ money | $10 million | $4 million |
+| Operating profit, good year | $1.5 million | $1.5 million |
+| Interest | $0 | $0.42 million |
+| Profit before tax | $1.5 million | $1.08 million |
+| Return on owners’ money, good year | 15% | 27% |
+| Operating profit, bad year | $0.3 million | $0.3 million |
+| Profit before tax, bad year | $0.3 million | −$0.12 million |
+| Return on owners’ money, bad year | 3% | −3% |
+Interest is usually deductible from tax, which makes debt cheaper than it looks. That is one reason companies use it. See [[capital-structure]].
+Operating leverage comes from fixed costs. An airline pays for planes and crews whether the seats are full or not. Once those costs are covered, each extra passenger is nearly all profit. When passengers disappear, losses are just as quick. A company with high fixed costs and high debt has two levers pulling at once. See [[operating-leverage]].
+
+## Ratios that measure it
+| Ratio | Formula | What it tells you |
+| [[debt-to-equity-ratio|Debt to equity]] | Debt ÷ owners’ equity | How much lenders supply for each dollar from owners |
+| Debt to EBITDA | Debt ÷ yearly EBITDA | Rough years of earnings needed to repay |
+| [[interest-coverage-ratio|Interest coverage]] | Operating profit ÷ interest | How far profit can fall before interest is missed |
+| Equity multiplier | Assets ÷ equity | Total leverage, often used for banks |
+| Loan to value | Loan ÷ value of the property | Used for homes and buildings |
+What is normal depends on the business. A water company with steady customers can carry debt that would sink a fashion brand.
+
+## How leverage breaks things
+Trouble follows a pattern. Prices fall a little. The most indebted owners must sell. Their selling pushes prices lower, which forces the next group to sell. This loop can turn a small loss into a crisis.
+- **1929.** Many people had bought shares with as little as a tenth of the price. The fall forced mass selling, and by the summer of 1932 the Dow was 89% below its peak.[^fedhist-1929]
+- **1998.** The hedge fund Long-Term Capital Management, run by famous experts, had more than $25 of borrowed money for each dollar of its own. A crisis in Russia moved prices against it, and large banks had to step in.
+- **2008.** Some investment banks ran with more than 30 times leverage. At that level a 3.3% fall in assets removes all the owners’ money.
+- **2021.** Archegos, a private family fund, collapsed in days when several concentrated positions fell, and its banks lost more than $10 billion.
+
+## Rules people use to stay safe
+- Work out the fall that would wipe you out, and compare it with the worst fall of the past.
+- Borrow for long periods at fixed rates if possible. Short loans can be withdrawn.
+- Keep cash outside the investment, so a bad month does not force a sale.
+- Never borrow against things that can fall together, such as your employer’s shares and your house in the same town.
+- Count all of it. The mortgage, the car loan, the card and the margin account add up.
+See [[risk-management]] for how professionals set limits.
+
+## Questions people ask
+? Is all debt leverage?
+Any borrowing that lets you own or do more is leverage. Borrowing to spend is only debt, because there is no asset that could grow.
+? What is deleveraging?
+Reducing debt, by repaying it, selling assets or bringing in new owners’ money. When everyone does it at once, the economy slows.
+? Is leverage ever safe?
+It can be reasonable when income is steady, the loan is long and there is room for error. It is never free of risk.
+? Can I owe more than I invested?
+Yes. In a fast fall, shares may be sold below the amount of the loan, and you owe the difference.

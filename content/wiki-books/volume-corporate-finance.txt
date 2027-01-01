@@ -1,0 +1,38 @@
+Questions it answers | What should we invest in? How do we pay for it? What do owners get?
+Main idea | Create more value than the money costs
+Main tools | Net present value, cost of capital, cash forecasts and valuation
+Key documents | Income statement, balance sheet and cash flow statement
+
+## Three decisions behind every company
+[[corporate-finance|Corporate finance]] can look like a wall of ratios. Underneath are three decisions that a corner shop and a global carmaker both face.
+| Decision | The question | Chapter |
+| Investment | Which projects are worth doing? | [[capital-budgeting|Capital budgeting]] |
+| Financing | Should the money come from lenders or owners? | [[capital-structure|Capital structure]] |
+| Payout | Keep the profit or give it back? | [[payout-policy|Payout policy]] |
+A fourth task runs every day in the background: having enough cash on Friday. That is [[working-capital|working capital]].
+
+## Profit is not cash
+@photo robots
+This is the lesson that saves the most businesses. A company sells $100,000 of goods in March and lets customers pay in 60 days. It paid $70,000 for materials in February. On paper it earned $30,000 in March. In the bank it is $70,000 worse off until May.
+Growing companies feel this most, because every new order needs money before it brings any. Many that fail are profitable on the day they run out. The SEC’s guide explains how the three financial statements fit together and why the cash flow statement deserves as much attention as profit.[^sec-statements]
+| Statement | Covers | Question it answers |
+| [[income-statement|Income statement]] | A period | Did we earn a profit? |
+| [[balance-sheet|Balance sheet]] | One day | What do we own and owe? |
+| [[cash-flow-statement|Cash flow statement]] | A period | Where did the money go? |
+
+## The price of money
+Nothing a company uses is free. Lenders want interest. Shareholders want a return for taking last place in line. The blend is the [[wacc|weighted average cost of capital]].
+Suppose a company is funded 60% by owners who expect 10% and 40% by lenders at 6%, and its tax rate is 25%. Interest is deductible, so the debt really costs 4.5%. The blend is 0.6 × 10% + 0.4 × 4.5% = 7.8%. A project that earns 7% loses value even though it makes a profit. One that earns 9% creates it.
+
+## A factory, in numbers
+A new production line costs $1,000,000 and should bring in $300,000 of cash a year for five years. Added up, that is $1,500,000. Discounted at 7.8%, the five payments are worth about $1,204,000 today. The [[net-present-value|net present value]] is about $204,000, so the project is worth doing on these figures.
+Now ask the question managers often avoid. What if orders arrive a year late? The same payments, each a year later, are worth about $1,117,000. The project still works, with much less to spare. [[sensitivity-analysis|Sensitivity analysis]] is the habit of asking this before signing.
+
+## Debt: useful until it is not
+Borrowing is cheaper than selling shares and keeps control with the owners. It also creates payments that do not care how business is going. Two companies with the same factory can have very different futures in a recession, and the difference is often only the loan. See [[leverage]].
+
+## Who is the company for?
+Managers run a business that other people own. Their interests can drift apart, over pay, size or comfort. Boards, audits, votes and bonuses tied to results are attempts to keep them together. Economists call this the [[agency-theory|agency problem]]. Beyond owners there are staff, customers, lenders and towns. How much weight each should get is a real debate, and different countries answer it differently. See [[corporate-governance]].
+
+## How to use this volume
+Follow one company through it. Take a listed firm you know, download its annual report, and for each chapter find the matching page. By the end you will have read a full set of accounts with a purpose.

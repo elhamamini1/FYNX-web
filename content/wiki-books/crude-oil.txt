@@ -1,0 +1,108 @@
+What it is | Unrefined liquid petroleum
+Unit of trade | The barrel, 42 US gallons or about 159 liters
+Main benchmarks | Brent, West Texas Intermediate and Dubai
+Largest producer in 2025 | The United States[^eia-us]
+OPEC share of 2025 output | 35%, or 31% without the UAE[^eia-uae]
+Share of world energy | Petroleum and other liquids supply about a third[^eia-prices]
+Main price drivers | World demand, OPEC+ decisions, conflict, inventories and the dollar
+
+## From ancient sea life to a tradable good
+Crude oil formed over millions of years from tiny sea organisms buried under mud and rock. Heat and pressure turned them into a mixture of liquids. Where the rock above was tight enough, the oil stayed in place until someone drilled into it.
+No two fields give exactly the same oil. Two qualities matter most.
+| Quality | Range | Why buyers care |
+| Density, measured as API gravity | Light flows easily, heavy is like syrup | Light oil gives more gasoline and diesel |
+| Sulfur | Sweet has little, sour has more | Sulfur must be removed, which costs money |
+Light sweet oil usually sells for more. Heavy sour oil sells at a discount to refineries built to handle it.
+
+## The benchmarks
+Thousands of grades exist, so prices are quoted as a difference from a few well-known ones.
+| Benchmark | Where it comes from | Used for |
+| Brent | The North Sea, now including some US oil | Most international contracts |
+| WTI | US oil delivered at Cushing, Oklahoma | US prices and the largest futures contract |
+| Dubai and Oman | The Gulf | Sales to Asia |
+| Western Canadian Select | Alberta | Heavy Canadian oil |
+Brent and WTI usually move together. The gap between them reflects transport costs and local gluts.
+
+## Who produces it
+@chart oil-share
+The United States produced more crude oil than any other country in 2025, about 40% more on average than each of the next two, Russia and Saudi Arabia.[^eia-us] Shale drilling made this possible. In 2008 US output was near its lowest in six decades.
+OPEC, a group of oil-exporting countries founded in 1960, produced about 28 million barrels a day in 2025, or 35% of the world’s crude, counting the United Arab Emirates. The UAE then left, and without it the share would have been 31%.[^eia-uae] The wider group called OPEC+ adds Russia and others.
+What makes OPEC powerful is spare capacity: wells that can be switched on quickly. Saudi Arabia has traditionally held most of it.[^eia-prices] When spare capacity is large, a broken pipeline somewhere else is a small problem. When it is small, the same accident can send prices up sharply.[^eia-drivers]
+
+## What moves the price
+| Force | Direction | How it works |
+| World growth speeds up | Up | More driving, flying, shipping and building |
+| OPEC+ cuts output | Up | Less supply on the market |
+| War near oil routes | Up | Fear of lost supply, even before any is lost |
+| US shale output rises | Down | New wells take months, not years |
+| Inventories build up | Down | Storage is filling because supply exceeds demand |
+| Dollar strengthens | Down, usually | Oil is priced in dollars and costs more elsewhere |
+| Recession | Down | Demand can fall faster than wells can be closed |
+In the short run, both sides are slow to react. People still have to drive to work, and a deep-water platform cannot be built in a month. So small shortages or surpluses cause large price moves. Economists say that supply and demand are inelastic. See [[price-elasticity]].
+
+## The narrow places on the map
+@photo ships
+Much of the world’s oil travels by ship through a few tight passages. The Strait of Hormuz, between Iran and Oman, carries the exports of most Gulf producers. The Strait of Malacca links the Indian Ocean to East Asia. The Suez Canal and the Bab el-Mandeb strait connect the Gulf to Europe. Trouble at any of them raises insurance and freight costs at once, and prices follow.
+
+## From barrel to pump
+@photo refinery
+Crude oil is of little use until it is refined. A refinery heats it and separates the parts by boiling point, then changes some heavy parts into lighter ones.
+| Product | Main use |
+| Gasoline | Cars |
+| Diesel and heating oil | Trucks, ships, trains, homes |
+| Jet fuel | Aircraft |
+| Petrochemical feedstock | Plastics, fertilizer, clothing, medicine |
+| Fuel oil | Ships and power stations |
+| Asphalt | Roads |
+In the US, a 42-gallon barrel gives roughly 45 gallons of products, because they are less dense than the crude. A little under half is gasoline.
+The price at the pump has four parts: crude, refining, distribution and tax. At $84 a barrel, the crude alone costs $2 a gallon. This is why pump prices do not fall by half when oil does, and why countries with high fuel taxes feel oil shocks less in percentage terms.
+
+## How oil is traded
+Real barrels change hands through long contracts and single cargoes. The price is set mostly in the [[futures]] market, where one standard contract is 1,000 barrels. A move of $1 a barrel is worth $1,000 on a contract.
+| Shape of the futures curve | What it means | Usual cause |
+| Contango | Later months cost more | Plenty of oil now, storage is filling |
+| Backwardation | Later months cost less | Oil is scarce now |
+The shape matters for funds. A fund that holds futures must sell the expiring contract and buy the next. In contango it sells low and buys high every month, so it can lose money even if the oil price ends the year unchanged.
+An airline worried about fuel can buy futures or options. An oil producer worried about a fall can sell them. Each gives up some possible gain for a known price. See [[commodity-hedging]].
+
+## The day oil cost less than nothing
+On April 20, 2020, the May WTI contract closed at −$37.63 a barrel. The pandemic had emptied roads and airports, storage at Cushing was almost full, and the contract was about to expire. Anyone still holding it would have to collect 1,000 barrels with nowhere to put them. They paid others to take it. The June contract traded above $20 on the same day. It was a problem of time and place, and not a claim that oil has no value.
+
+## A history of shocks
+| Date | Event | Effect |
+| 1859 | Edwin Drake drills a successful well in Pennsylvania | The modern industry begins |
+| 1960 | OPEC is founded | Exporters begin to act together |
+| 1973 to 1974 | Arab producers stop sales to the US and others | Price roughly quadruples |
+| 1979 to 1980 | Iran’s revolution, then war with Iraq | Price more than doubles |
+| 1986 | Saudi Arabia raises output | Price collapses |
+| 1990 | Iraq invades Kuwait | Short, sharp jump |
+| July 2008 | Record close above $145 | Below $40 by December |
+| 2014 to 2016 | US shale and OPEC compete for customers | From above $100 to below $30 |
+| April 2020 | Pandemic | One WTI contract closes below zero |
+| 2022 | Russia invades Ukraine | Back above $120 for a time |
+| 2026 | The UAE leaves OPEC[^eia-uae] | The group’s share of output falls |
+
+## Why everyone feels it
+Oil touches nearly everything that is moved or made from plastic. When it rises, transport costs rise first, then food and goods. That feeds into [[inflation]] and can lead central banks to raise [[interest-rate|interest rates]]. In the US in November 2026, overall consumer prices fell 0.1% in a month mainly because gasoline dropped 8.6%.[^bls-cpi]
+For countries the effect depends on which side they are on. Importers such as Japan and India pay more and their currencies can weaken. Exporters such as Saudi Arabia and Norway receive a windfall. Norway saves much of it in a [[sovereign-wealth-fund|sovereign wealth fund]] for the day the oil runs down.
+
+## Ways to invest, and their catches
+| Route | What you really own | Catch |
+| Shares of oil companies | A business, with managers and debts | Can fall while oil rises |
+| Energy funds | Many such businesses | Follows the industry, not the barrel |
+| Oil futures funds | Short-term contracts | Loses in contango |
+| Futures contracts | 1,000 barrels a contract | Losses can exceed the deposit |
+| Royalty trusts | A share of income from wells | The wells run dry |
+
+## Will the world stop using it?
+Electric cars, better engines and climate policy reduce the need for fuel. Aircraft, ships, plastics and growing economies keep adding to it. Serious forecasters disagree about when demand will peak, by a decade or more. Two things are likely. Demand will not vanish suddenly, and companies that stop drilling too early or too late will both pay for it. Prices may swing more, not less, during the change.
+
+## Questions people ask
+? How many years of oil are left?
+Known reserves equal roughly fifty years at today’s use. The figure has stayed near there for decades, because new finds and better methods add to it. Cost and climate policy are more likely limits than geology.
+? Who sets the oil price?
+Nobody alone. OPEC+ can influence supply, and the market sets the price every second.
+? Why does gasoline rise quickly and fall slowly?
+Stations raise prices when their next delivery costs more, and lower them as competition forces them to. Economists call it rockets and feathers.
+? What is a barrel of oil equivalent?
+A unit that lets companies add oil and [[natural-gas|natural gas]] together by energy content.

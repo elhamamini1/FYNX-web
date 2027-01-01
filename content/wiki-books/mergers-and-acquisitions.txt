@@ -1,0 +1,117 @@
+What it is | Deals that combine companies or move one to a new owner
+Short name | M&A
+Merger | Two companies become one
+Acquisition | One company buys another
+Typical premium | Often 20% to 40% above the market price for a listed target
+Usual reason | Synergies, meaning the two are expected to be worth more together
+US notice threshold in 2026 | Deals above $133.9 million may need a filing[^ftc-2026]
+US waiting period | Usually 30 days after filing[^ftc-process]
+
+## Why companies buy each other
+@photo handshake
+Building takes time. A drug company that needs a new medicine can spend twelve years developing one, or buy a small firm that already has it. Most deals rest on one of these reasons.
+| Reason | Example |
+| Scale | Two regional banks join and close overlapping branches |
+| New products | A software company buys a security tool it does not have |
+| New places | A European brewer buys one in Brazil |
+| Supply | A carmaker buys a battery maker |
+| People | A large firm buys a startup for its engineers, called an acquihire |
+| Fewer rivals | Two competitors become one, which is exactly what regulators check |
+| Cheap assets | A strong company buys a weak one in a recession |
+There are poor reasons too. Managers of larger companies are usually paid more. Bankers earn fees only when deals close. And it is exciting to buy something.
+
+## The main types
+| Type | Who joins | What is hoped for |
+| Horizontal | Two rivals | Lower costs, more market share |
+| Vertical | A company and its supplier or customer | Control of supply, fewer delays |
+| Conglomerate | Unrelated businesses | Steadier total profit |
+| Market extension | Same product, different regions | New customers |
+| [[leveraged-buyout|Leveraged buyout]] | An investment fund buys with borrowed money | Repay debt, improve, sell |
+| [[spin-off|Spin-off]] | The reverse: one company becomes two | Each part is valued on its own |
+
+## How a deal happens
+| Step | What is done | Rough time |
+| Strategy | The buyer decides what it wants and can afford | Months |
+| First contact | A call, a meeting, a promise of secrecy | Weeks |
+| Valuation | What is it worth alone, and together? | Weeks |
+| Letter of intent | Price and main terms, mostly not binding | 1 to 2 weeks |
+| [[due-diligence|Due diligence]] | The buyer checks accounts, contracts, lawsuits, staff and systems | 1 to 3 months |
+| Agreement | Lawyers write the contract | Alongside the checks |
+| Approval | Shareholders vote and regulators decide | 1 month to over a year |
+| Closing | Money and shares change hands | 1 day |
+| Integration | Two companies learn to work as one | 1 to 3 years |
+The last step gets the least attention and decides the most.
+
+## Working out the price
+Buyers use the same tools as investors: [[discounted-cash-flow|discounted cash flow]], the multiples of similar listed companies and the prices paid in recent deals. They then add the value of working together.
+The key figure is the whole business, not only the shares. [[enterprise-value|Enterprise value]] is the value of the shares plus debt minus cash, because a buyer takes on the debt and gets the cash.
+| Item | Amount |
+| Share price before news | $40 |
+| Shares | 25 million |
+| Value of shares | $1,000 million |
+| Debt | $300 million |
+| Cash | $100 million |
+| Enterprise value | $1,200 million |
+| Offer per share, a 30% premium | $52 |
+| Price for the shares | $1,300 million |
+| Enterprise value at the offer | $1,500 million |
+With yearly [[ebitda|EBITDA]] of $150 million, the offer is 10 times EBITDA. If recent deals in the industry were done at 8 times, the buyer must believe in large improvements.
+
+## Synergies, and the arithmetic of overpaying
+@chart merger-value
+A company worth $100 million is bought for $130 million. The $30 million premium goes to the seller on the first day. The buyer gets it back only if combining the two creates more than $30 million of value today.
+Cost savings are the more reliable kind. Two head offices become one, and the larger group buys materials for less. Extra sales are easier to promise than to deliver. If the plan creates $50 million, the buyer gains $20 million. If only half of it appears, the buyer has lost $5 million, plus fees and a great deal of effort.
+Many studies over several decades reach a similar result. Shareholders of the target usually gain. Shareholders of the buyer, on average, gain little or nothing, with a wide spread between good and bad deals.
+
+## Cash or shares?
+| Measure | Paid in cash | Paid in shares |
+| Seller receives | A certain amount | A stake in the combined company |
+| Who carries the risk | The buyer alone | Both sides |
+| Tax for the seller | Often due at once | Often delayed |
+| Effect on the buyer | Less cash or more debt | More shares, smaller slices |
+| What the market hears | Confidence | Perhaps the buyer thinks its own shares are expensive |
+Some deals include an earn-out. Part of the price is paid later if the business reaches targets. This helps when buyer and seller disagree about the future, and it often leads to arguments about how the targets are measured.
+
+## Friendly and hostile
+Most deals are agreed by both boards. In a [[hostile-takeover|hostile takeover]], the target’s board says no and the buyer goes directly to the shareholders with an offer for their shares, or tries to replace the board.
+| Defense | How it works |
+| [[poison-pill|Poison pill]] | Other shareholders can buy cheap new shares if anyone passes a limit |
+| White knight | The target finds a friendlier buyer |
+| Staggered board | Only a third of directors can be replaced each year |
+| Selling a prized asset | The reason for the bid disappears |
+| Golden parachutes | Large payments to managers if control changes |
+Defenses can win a better price for owners, or protect managers who should go. Courts look at which one it is.
+
+## What regulators look at
+Competition authorities ask one main question: would customers end up with higher prices, lower quality or less choice? In the US, the Federal Trade Commission and the Department of Justice share the work. Above a size that is updated each year, $133.9 million from February 2026, the parties may have to file and wait, with tests for the size of the companies at the lower end.[^ftc-2026]
+The first wait is usually 30 days.[^ftc-process] If the agency asks for more information, called a second request, the review can take many months. The result can be approval, approval after selling some parts, or a court case to stop the deal. Large international deals may need a yes from the European Union, the UK, China and others. Sensitive industries also face national security checks.
+
+## Why many deals disappoint
+- **Paying too much.** In an auction, the winner is often the most optimistic bidder.
+- **Culture.** Different habits about decisions, pay and risk lead good people to leave.
+- **Systems.** Merging two computer systems takes longer and costs more than planned.
+- **Customers.** Rivals call them during the confusion.
+- **Hidden problems.** Lawsuits, pollution or doubtful accounts appear after closing.
+- **Debt.** Money borrowed for the deal leaves no room when sales fall.
+| Deal | Year | What went wrong |
+| AOL and Time Warner | 2001 | The internet boom ended and the businesses did not fit. Nearly $100 billion was written off in 2002 |
+| Daimler and Chrysler | 1998 | Clashing cultures. Chrysler was sold in 2007 |
+| HP and Autonomy | 2011 | HP wrote off $8.8 billion a year later and blamed the accounts |
+Success stories share some features. The buyer does many small deals instead of one giant one, knows the business it is buying, sets a top price and keeps to it, and plans the integration before signing.
+
+## If you own shares in the target
+The price usually jumps close to the offer and stays a little below it. The gap is called the merger spread. Suppose the offer is $52 and the share trades at $50. The 4% gap pays investors for waiting and for the chance that the deal fails. If it fails, the price may fall back toward $40. Professional investors who trade this gap call it [[event-driven|merger arbitrage]].
+As an owner you will receive documents and a vote or an offer to sell. Look at the price, whether it is cash or shares, what the board recommends and what independent advisers were paid.
+
+## If you work at the target
+Ask what happens to your contract, benefits and unvested shares. In many countries the law requires the new owner to honor existing terms for a time. The first hundred days usually show which office, system and managers will remain.
+
+## Questions people ask
+? Is there ever a merger of equals?
+Rarely. One side normally has more seats on the board and its chief executive runs the result.
+? Who pays the bankers?
+Each side pays its own. Fees are often below 1% on very large deals and several percent on small ones.
+? What is a reverse merger?
+A private company joins a listed one in order to become public without a normal IPO.
+? What is goodwill?
+The part of the price above the fair value of the net assets. If the business later proves to be worth less, the buyer must write some of it off. See [[goodwill]].

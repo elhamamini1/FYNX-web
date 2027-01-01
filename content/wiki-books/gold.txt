@@ -1,0 +1,87 @@
+What it is | A scarce metal held as jewelry, savings and bank reserves
+Chemical symbol | Au, from the Latin aurum
+Unit of trade | The troy ounce, 31.1 grams
+Income | None. The only return is a change in price
+Gold mined in history | About 224,200 tonnes by September 2026[^gold-stock]
+Held by central banks | About 39,300 tonnes, or 18%[^gold-stock]
+Central bank buying in 2025 | 863 tonnes[^gold-2025]
+Main price drivers | Real interest rates, the dollar, fear and central bank demand
+
+## Why people trust a metal
+Gold does not rust, and almost all the gold ever dug up still exists. It can be melted, divided and joined again without loss. It is rare enough to be valuable and common enough to be shared. Those traits made it money in many places that never met.
+It is also nobody’s debt. A banknote is a promise by a central bank, and a deposit is a promise by a commercial bank. A gold coin in your hand does not depend on anyone keeping a promise. That is the heart of its appeal, and why demand grows when trust in promises falls.
+The other side is equally plain. A factory makes goods, a field grows food and a bond pays interest. An ounce of gold bought today will be one ounce in fifty years. Everything depends on what someone else will pay for it.
+
+## How much there is, and who has it
+@chart gold-stock
+The World Gold Council puts the gold mined so far at about 224,200 tonnes at the end of September 2026. Around two-thirds of it has been mined since 1950.[^gold-stock] Mines add only a little over 1.5% a year to that pile, so the supply cannot jump when the price does.
+Jewelry is the largest use, at about 44%. Much of it doubles as savings, above all in India and China, where families buy gold for weddings and sell it in hard times. Electronics and dentistry use small amounts because gold carries current well and does not corrode.
+
+## What moves the price
+| Driver | Usual effect | Why |
+| Real interest rates rise | Price tends to fall | Safe bonds pay more, and gold pays nothing |
+| US dollar weakens | Price tends to rise | Gold is priced in dollars, so it gets cheaper for others |
+| Fear of war, crisis or default | Price tends to rise | People look for something outside the system |
+| Central banks buy | Supports the price | Large buyers who rarely sell |
+| ETF investors buy or sell | Moves it quickly | Billions can enter or leave in days |
+| Jewelry demand | Softens when prices are high | Shoppers buy lighter pieces or wait |
+These are tendencies, not laws. In 2022 and 2023, interest rates rose sharply and gold held up far better than the old pattern suggested, partly because central banks were buying more than 1,000 tonnes a year. They bought 1,092 tonnes in 2024 and 863 tonnes in 2025.[^gold-2025]
+A real interest rate is the rate after inflation. If a safe bond pays 4% and prices rise by 3%, the real rate is about 1%. That is the income you give up by holding gold.
+
+## Gold and inflation
+Gold is often sold as protection against rising prices. Over centuries it has roughly kept its buying power. Over periods that matter to a human life, the link is loose.
+The price rose more than twentyfold in the 1970s, when inflation was high. It peaked in January 1980 near $850 an ounce. It did not pass that level again until 2008, and consumer prices had more than doubled in between. Someone who bought at that peak waited 28 years just to see the same number of dollars.
+For protection against official inflation, [[inflation-linked-bonds|inflation-linked bonds]] are a more direct tool. Gold is closer to protection against a loss of trust.
+
+## From coins to central banks
+@photo fomc
+| Date | What happened |
+| About 600 BC | Lydia, in today’s Turkey, mints some of the first gold and silver coins |
+| 1717 | Britain sets a gold price that leads it toward a gold standard |
+| 1849 | The California Gold Rush begins in earnest |
+| 1870s to 1914 | Major economies fix their currencies to gold |
+| 1933 | The US stops paying out gold for dollars and restricts private holding |
+| 1934 | The official US price goes from $20.67 to $35 an ounce |
+| 1944 | Bretton Woods ties other currencies to the dollar, and the dollar to gold |
+| 1971 | President Nixon ends foreign governments’ right to swap dollars for gold |
+| 1974 | Americans may freely own gold bullion again |
+| 2004 | The first large US gold ETF begins trading |
+| 2022 to 2024 | Central banks buy more than 1,000 tonnes three years running |
+Under a [[fixed-exchange-rate|gold standard]], a country could only issue money in proportion to its gold. That limited inflation. It also stopped governments from responding to slumps, and countries that left gold earlier in the 1930s tended to recover sooner. No major country uses a gold standard today.
+
+## Ways to own it
+| Form | For | Against |
+| Coins and small bars | In your own hands, no middleman | Dealer markup, storage, insurance and theft |
+| Vaulted gold | Professional storage in your name | Yearly fee and trust in the company |
+| Gold [[etf|ETF]] | Trades like a share, small cost | You own fund shares, not bars |
+| Mining shares | Can pay dividends and rise faster than gold | Strikes, debts and bad management |
+| [[futures|Futures]] and options | Large exposure for little cash | [[leverage|Leverage]] can wipe out the deposit |
+| Jewelry | You can wear it | Design and retail margin are lost on resale |
+Purity is given in karats or parts per thousand. Pure gold is 24 karat. An 18-karat ring is 75% gold. To value it, weigh it in grams, multiply by 0.75, and multiply by the price per gram, which is the price per ounce divided by 31.1.
+
+## What it costs to hold
+Suppose gold is $4,000 an ounce. A dealer may sell a one-ounce coin for $4,160 and buy it back for $3,960. You are down $200, or about 5%, before the price moves. Small bars and coins carry bigger markups than large ones.
+An ETF charging 0.4% a year costs $40 on $10,000. That is paid by selling a little of the gold, so each share slowly represents less metal.
+Tax can differ from other investments. In the US, physical gold and many gold ETFs are taxed as collectibles, with a top long-term rate above the one for shares. Check the rules in your country.
+
+## Gold next to shares and bonds
+Over very long periods, gold has grown more slowly than shares. A widely used US data set puts it near 5% a year since 1928, against about 10% for shares.[^damodaran] For much of that time the price was fixed by law, so the comparison is unfair in both directions.
+Its value to a portfolio is that it often moves differently. In the data, there are decades when shares went nowhere and gold soared, such as the 1970s, and decades when the reverse was true, such as the 1980s and 1990s. People who hold some usually do it to soften bad years, not to get rich.
+Picture $100,000 with $5,000 in gold and $95,000 in shares. Shares fall 20%, a loss of $19,000. Gold rises 10%, a gain of $500. The gold helped, and the total is still down 18.5%. A small holding gives small protection.
+
+## Common traps
+- **Numismatic coins.** A salesperson adds a large premium for rarity that vanishes when you sell.
+- **Urgent phone calls.** Claims that the government is about to seize gold or that the price will double are sales tactics.
+- **Paper that is not backed.** Ask who holds the metal, where, and who checks it.
+- **Gold-plated items.** Stamps such as GP or GEP mean a thin coat with almost no gold.
+- **Borrowing to buy.** Gold can drop by a third or more over a few years, as it did after 2011.
+
+## Questions people ask
+? Is gold money?
+It was, and central banks still count it as a reserve. You cannot pay taxes or buy groceries with it in most places, so for daily life it is an asset and not a currency.
+? Can we run out?
+Known deposits would last a couple of decades at today’s pace, and higher prices make poorer deposits worth digging. Recycling also supplies roughly a quarter of the gold sold each year.
+? Is silver the same thing but cheaper?
+No. More than half of silver demand comes from industry, so its price follows the economy more closely and swings harder.
+? How do I know a coin is real?
+Buy from an established dealer, check weight and size against the mint’s figures, and be wary of any price below the value of the metal.

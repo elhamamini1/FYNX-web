@@ -1,0 +1,53 @@
+Questions it answers | What could I own, why would it earn a return, and how much could I lose?
+Investing | Owning something for what it earns over years
+Trading | Aiming to gain from price changes over minutes to months
+World value of shares, end of 2025 | $157.8 trillion[^sifma-facts]
+World value of bonds, end of 2025 | $160.7 trillion[^sifma-facts]
+
+## Two activities that share a screen
+An investor and a trader can buy the same share in the same second for opposite reasons. The investor expects the business to earn more over ten years. The trader expects the price to be higher on Thursday. Each can be right, and each needs different rules.
+| | Investing | Trading |
+| Source of return | Profits, interest, rent | Other people’s mistakes and needs |
+| Time | Years | Minutes to months |
+| Costs | Small, rarely paid | Paid on every trade |
+| Work | A few hours a year is possible | A job |
+| Usual result for beginners | Close to the market, if costs are low | Loss |
+Costs explain the last line. Everyone’s trades add up to the market, so before costs the average trader gets the average result. After costs, the average trader gets less.
+
+## What the record shows
+@chart asset-growth
+Over almost a century, US shares grew far more than bonds, and bonds more than cash.[^datahub-returns] The reward came with falls of up to 89%.[^fedhist-1929] There is no known way to have the first without the chance of the second. Anyone who offers high returns with no risk is mistaken or lying.
+
+## Return has only a few sources
+- **Income.** Interest, dividends and rent.
+- **Growth.** The business or property earns more over time.
+- **Price.** Buyers pay more for the same earnings. This can reverse.
+- **Cost saved.** Every fee you avoid is a return with no risk.
+When you meet a new product, ask which of these pays you. If the answer is none, the money comes from the next buyer.
+
+## Three ways to analyze
+| Approach | Looks at | Strength | Blind spot |
+| [[fundamental-analysis|Fundamental]] | Profits, debts, the economy | Ties price to value | Says little about timing |
+| [[technical-analysis|Technical]] | Past prices and volume | Clear rules | Patterns can be chance |
+| [[quantitative-analysis|Quantitative]] | Large data sets | Can be tested | Finds things that stop working |
+Test any idea on data it was not built from. A rule that fits the past perfectly has usually memorized it. See [[backtesting]].
+
+## Build the portfolio before picking the parts
+Research and common sense agree on the order of importance. First, how much you save. Second, the split between shares, bonds and cash. Third, costs and taxes. Last, which individual things you choose. Most attention goes to the fourth, and most of the result comes from the first three. See [[asset-allocation]] and [[diversification]].
+| If shares fall 50% | You lose |
+| 100% in shares | 50% |
+| 60% in shares | 30%, if the rest holds its value |
+| 30% in shares | 15%, if the rest holds its value |
+Choose the line you could live through without selling. That is your real tolerance for risk, and most people overestimate it before their first crash.
+
+## The opponent in the mirror
+@photo floor
+[[behavioral-finance|Behavioral finance]] has collected the mistakes people repeat. We sell winners too early to feel clever and keep losers to avoid feeling stupid. We remember the trades that worked. We feel a loss about twice as strongly as an equal gain. See [[loss-aversion]].
+Rules written in a calm moment help: what you will buy, how much, what would prove you wrong, and when you will look again.
+
+## If you want to trade anyway
+- Practice with pretend money until you have a record of at least fifty trades.
+- Risk a small, fixed part of the account each time. See [[risk-management]].
+- Write down every trade and the reason.
+- Count commissions, spreads, interest and tax.
+- Compare your result with a simple index fund each year, and be honest.

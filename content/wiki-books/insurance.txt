@@ -1,0 +1,106 @@
+What it is | Paying a small, known amount so that a large, unknown loss is covered
+The payment | The premium
+Your share of a claim | The deductible, also called the excess
+The most the insurer pays | The limit
+Why it works | Many people pay, few have a loss
+Oldest surviving forms | Marine cover and mutual fire societies
+Golden rule | Insure what would ruin you, and save for the rest
+
+## Sharing a disaster
+One house in a thousand burns down in a year, at a cost of $200,000. Nobody knows whose it will be. Each owner faces a tiny chance of ruin. If a thousand owners each put in $200, the unlucky one can rebuild, and the others have lost $200 and gained a good night’s sleep.
+@photo ships
+The idea is ancient. Merchants in Babylon and later in Genoa paid extra on loans that were cancelled if the ship sank. By the late 1600s, traders and shipowners met at Edward Lloyd’s coffee house in London to share the risk of voyages. After the Great Fire of London in 1666, companies began to sell fire cover for houses.
+
+## The mathematics of many
+@chart insurance-pool
+With 1,000 homes you expect one fire, but there is about a 37% chance of none, and there could easily be three. With 100,000 homes you expect 100, and the result will almost always be close to that. The average cost per home barely changes, and the surprise shrinks. Statisticians call this the law of large numbers.
+It works only if losses are separate. An earthquake hits every house in a city at the same time. So insurers limit how much they cover in one place and buy insurance of their own, called [[reinsurance]].
+
+## What is in your premium
+| Part | Out of $300 | Why |
+| Expected claims | $200 | 1 in 1,000 × $200,000 |
+| Running costs and sales | $70 | Staff, agents, computers, claims checks |
+| Reserve and profit | $30 | For bad years and owners |
+On average you get back less than you pay. That is not a flaw. You are buying certainty, and somebody has to run the system. It also explains why insurance on small things is poor value: the costs are the same and the protection is trivial.
+Insurers also earn by investing premiums before claims are paid. In some lines they pay out slightly more than they collect and make a profit only on those investments.
+
+## Reading a policy
+| Word | Question it answers |
+| Declarations page | Who and what is covered, for how much, and when? |
+| Coverage | Which events will be paid for? |
+| Exclusions | Which will not? |
+| [[insurance-deductible|Deductible]] | How much do I pay first? |
+| Limit | What is the most they will pay? |
+| Co-insurance | What share do I pay after the deductible? |
+| Rider or endorsement | What has been added or removed? |
+| Conditions | What must I do for the cover to stay valid? |
+Read the exclusions first. A normal US home policy does not cover floods or earthquakes. Travel cover may exclude illnesses you already had. Car cover may exclude delivery work.
+Another trap is how a loss is valued. Actual cash value pays what your ten-year-old sofa is worth today. Replacement cost pays for a new one.
+
+## Types you will meet
+| Type | Covers | Who should think about it |
+| [[health-insurance|Health]] | Doctors, hospital, medicine | Almost everyone |
+| [[motor-insurance|Car]] | Damage and injury you cause, and sometimes your own car | Drivers, usually by law |
+| [[property-insurance|Home or renter’s]] | Building, belongings, liability | Owners and tenants |
+| [[life-insurance|Life]] | Money for dependents if you die | Anyone others rely on |
+| [[disability-insurance|Disability]] | Part of your income if you cannot work | Anyone who lives on a salary |
+| [[liability-insurance|Liability or umbrella]] | Claims above your other limits | People with savings to lose |
+| Long-term care | Help with daily life in old age | People with some wealth, in their fifties and sixties |
+| Travel | Medical care abroad, cancelled trips | Trips abroad, above all for health costs |
+| Business | Property, lawsuits, lost income | Any company |
+Disability is the one most often forgotten. A 35-year-old who earns $60,000 will earn about $1.8 million before 65, without any raise. That future income is usually the largest thing the person owns, and many insure the car instead.
+
+## Life insurance: term or whole?
+| | [[term-life-insurance|Term]] | [[whole-life-insurance|Whole life]] |
+| Lasts | 10, 20 or 30 years | For life |
+| Cost for the same payout | Low | Often ten times as much or more |
+| Savings inside | None | Yes, with fees |
+| Suits | Parents, people with a mortgage | Special cases such as estate planning |
+To estimate the amount, add debts, the income your family would need until the children are grown, and school costs, then subtract savings. A parent with a $250,000 mortgage who wants to replace $40,000 a year for 15 years needs about $850,000, less any savings. A common shortcut is ten times yearly income.
+People without dependents usually need little or none.
+
+## Choosing a deductible
+A higher deductible lowers the premium. Suppose raising it from $500 to $2,000 saves $240 a year. You take on up to $1,500 more in a bad year. If you claim less often than once every six years or so, you come out ahead. Do it only if you have the $2,000 in the bank.
+Think about small claims too. Reporting a $700 loss with a $500 deductible brings $200 and may raise your premium for years.
+
+## Two problems every insurer faces
+- **Adverse selection.** People who expect trouble are keener to buy. If an insurer cannot tell them apart, it must raise prices, healthy people leave, and prices rise again. Rules that make everyone join, and questions before you buy, are two answers.
+- **[[moral-hazard|Moral hazard]].** People who are covered may take less care. Deductibles exist partly for this, so that you still lose something.
+This is why forms ask so many questions. Answer truthfully. If you hide an illness or a past accident, the insurer may refuse to pay at the moment you need it most.
+
+## Making a claim
+| Step | What to do |
+| 1 | Make sure everyone is safe and stop further damage if you can |
+| 2 | Take photos and video before cleaning |
+| 3 | Report theft or a crash to the police |
+| 4 | Call the insurer soon. Policies have deadlines |
+| 5 | Keep receipts, including hotels and emergency repairs |
+| 6 | Write down names, dates and what was said |
+| 7 | Do not accept the first offer if it does not cover the loss. Ask how it was worked out |
+| 8 | If you still disagree, complain in writing, then go to the regulator or ombudsman |
+An inventory made in advance helps a great deal. Walk through your home once a year filming every room and keep the video online.
+
+## Cover you can often skip
+- Extended warranties on electronics.
+- Phone insurance, if you could replace the phone.
+- Insurance for one disease, when health cover includes it.
+- Credit life insurance sold with a loan. Term life is usually cheaper.
+- Rental car cover that your own policy or card already includes. Check first.
+
+## How insurers are kept safe
+Insurers promise to pay decades from now, so the law watches them closely. Regulators set reserves and capital and check prices in some lines. In the US this is mainly the work of [[state-insurance-regulators|state regulators]], and guaranty funds pay part of the claims if a company fails. Independent agencies also rate the financial strength of insurers. Look up the rating before you buy a policy that must last thirty years.
+
+## When the weather changes the sums
+Insurers set prices from past losses. If storms, floods and fires become more frequent or more people build in their path, the past is a poor guide. Premiums have risen quickly in exposed places such as coastal Florida and fire-prone parts of California, and some companies have stopped selling there. State-backed insurers of last resort fill part of the gap. For buyers this is now part of the price of a house. Get a quote before you make an offer.
+
+## Questions people ask
+? Why did my premium rise when I made no claim?
+Because other people did, repairs became more expensive, or your area is now seen as riskier. Compare prices every year or two.
+? Is cheaper insurance worse?
+Sometimes. Compare the limits, the exclusions and the record on paying claims, not only the price.
+? Can I insure anything?
+Only if you would lose from the event. You cannot insure a stranger’s house or life. This is called insurable interest.
+? What is the difference between an agent and a broker?
+An agent usually represents one or more insurers. A broker represents you. Ask how each is paid. See [[insurance-broker]].
+? Does renting mean I do not need insurance?
+The landlord’s policy covers the building, not your belongings or your liability. Renter’s cover is usually cheap.

@@ -1,0 +1,113 @@
+What it is | A share of ownership in a company
+Also called | Shares, equities, common stock
+How you gain | A higher price, dividends, or both
+Main risk | The price can fall, and a failed company’s shares can go to zero
+Where they trade | Stock exchanges and other trading venues, through a broker
+Settlement in the US | One business day after the trade
+World market value | $157.8 trillion at the end of 2025[^sifma-facts]
+US share of that value | 43.7%[^sifma-facts]
+Long-run US record | About 10% a year from 1928 to 2025, before inflation[^datahub-returns]
+
+## What a share really gives you
+A company divides its ownership into equal pieces. If it has 100 million shares and you hold 1,000, you own one part in 100,000 of the whole business. You do not own a desk or a delivery van. You own a claim on what is left after everyone else has been paid.
+That order matters. Staff, suppliers, tax offices, banks and [[bonds|bondholders]] come first. Shareholders come last, which is why their claim is called residual. In a good year, last place is the best place to be, because nothing caps the amount left over. In a bankruptcy it is the worst, because often nothing is left.
+Most shares carry four rights. The details depend on the company’s rules and on the country.
+- **A vote.** Shareholders elect the board and vote on large decisions. Most small investors vote by proxy, online or by post.
+- **A share of payouts.** When the board declares a [[dividends|dividend]], every share of the same class receives the same amount.
+- **Information.** Listed companies must publish accounts and report important news.
+- **Limited liability.** If the company fails, you can lose what you paid. Its lenders cannot come after your house.
+
+## Kinds of stock
+Investors sort shares in several ways. One company can sit in more than one group.
+| Group | What it means | What to know |
+| Common stock | Ordinary shares with votes | The kind most people own |
+| Preferred stock | Paid a set dividend before common shares | Behaves partly like a bond and often has no vote |
+| Growth stock | Profits expected to rise quickly | The price already assumes success, so disappointment hurts |
+| Value stock | Price looks low against profits or assets | Sometimes it is cheap for a good reason |
+| Income stock | Pays a steady, higher dividend | A very high yield can signal trouble |
+| Cyclical stock | Profits rise and fall with the economy | Carmakers, airlines and builders are typical |
+| Defensive stock | Sells things people buy in any economy | Food, medicine and electricity are typical |
+Size is another label. Large companies are called large caps and small ones small caps, where cap is short for market capitalization, the share price multiplied by the number of shares. Cut-off points differ between index providers.
+Some companies issue two classes, such as class A and class B, with different voting power. Founders use this to sell most of the business while keeping control. Check which class you are buying.
+
+## How a stock trade happens
+@photo nyse
+You place an order with a broker. The broker sends it to an exchange or another venue, where it meets an order from someone who wants the opposite. The highest price a buyer will pay is the bid. The lowest price a seller will accept is the ask. The gap between them is the spread, and it is a cost you pay even when the commission is zero.
+| Order type | What it does | When it can go wrong |
+| Market order | Trades now at the best price available | In a fast or thin market the price may be far from the last one you saw |
+| Limit order | Trades only at your price or better | It may never trade |
+| Stop order | Becomes a market order once a price is reached | A sudden gap can fill it well below the stop |
+| Stop-limit order | Becomes a limit order once a price is reached | In a crash it may not trade at all |
+After the trade comes settlement, when shares and money change hands. In the US this takes one business day. Shares are normally held in electronic form in your broker’s name for your benefit, so you will not receive a paper certificate.
+
+## What moves the price
+On any given day, a price moves because buyers and sellers disagree about the future. Over years, two things do most of the work: how much the company earns, and how much investors will pay for each dollar of those earnings.
+- **Profits.** A company that doubles its earnings per share over ten years has a strong reason to be worth more.
+- **Interest rates.** When safe bonds pay more, investors ask for a better deal on shares, which pushes prices down. See [[interest-rate|interest rates]].
+- **Expectations.** A company can report record profit and still fall, because the market had hoped for more.
+- **The wider economy.** Recessions cut sales in most industries at the same time.
+- **Flows and mood.** Money moving in and out of funds, fear and excitement can push prices away from any sensible value for a long time.
+Here is the arithmetic. A share earns $4 and trades at $60, so its [[price-to-earnings-ratio|P/E ratio]] is 15. Earnings grow 25% to $5. If investors still pay 15 times, the price is $75. If they become worried and pay only 12 times, the price is $60. The business grew by a quarter and the shareholder gained nothing.
+
+## What a stock is worth
+No formula gives the right price. Analysts use several methods and compare the answers.
+| Method | The question it asks | Weak point |
+| [[discounted-cash-flow|Discounted cash flow]] | What is all the future cash worth today? | Small changes in the guesses move the answer a lot |
+| P/E and other multiples | What do investors pay for similar companies? | The whole group may be overpriced |
+| [[asset-based-valuation|Asset value]] | What would be left if everything were sold? | Misses brands, software and skilled staff |
+| Dividend models | What are the future dividends worth today? | Useless for companies that pay none |
+Before any method, read the accounts. The [[balance-sheet|balance sheet]] shows what the company owns and owes. The [[income-statement|income statement]] shows sales, costs and profit. The [[cash-flow-statement|cash flow statement]] shows whether the profit arrived as money. The SEC’s short guide explains how the three fit together.[^sec-statements]
+
+## What the long record shows
+@chart asset-growth
+One well-known data set follows US shares, Treasury bonds and Treasury bills from 1928. By the end of 2025, $100 in large US shares with dividends reinvested had grown to about $1.2 million, against about $7,700 in ten-year Treasury bonds and $2,600 in bills.[^datahub-returns] That works out at about 10%, 4.5% and 3.4% a year. Prices also rose by around 3% a year, so the real gains were smaller.
+The average hides long, painful stretches. In the crash that began in 1929, the Dow Jones Industrial Average fell 89% from its peak by the summer of 1932.[^fedhist-1929] In 2022, US shares and ten-year Treasury bonds each fell about 18% in the same year.[^datahub-returns]
+Two warnings belong with any long-run chart. The US was one of the most successful markets of that century, and other countries did worse. The figures also leave out taxes, fees and the mistakes people make when prices fall.
+
+## Ways to own stocks
+You can pick companies one by one or buy many at once through a fund.
+| Route | For | Against |
+| Single shares | Full control and no fund fee | One company can ruin the result |
+| [[index-fund|Index fund]] | Owns a whole market at low cost | You get the market’s falls too |
+| [[etf|ETF]] | A fund that trades like a share | Easy trading can tempt you to trade too much |
+| Active [[mutual-funds|mutual fund]] | A manager chooses for you | Higher fees, and many trail their index |
+| [[employee-stock-options|Employee shares]] | Often sold at a discount | Your job and savings depend on one company |
+[[diversification|Diversification]] deals with the risk of a single company failing. It does not remove the risk of the whole market falling.
+
+## Costs and taxes
+Commissions on US shares have mostly disappeared, but other costs remain: the spread, currency conversion on foreign shares, fund fees and interest if you borrow. A yearly fee looks tiny and compounds into a large number. On $100,000 growing at 7% for 30 years, paying 0.1% leaves about $740,000. Paying 1% leaves about $574,000.
+Many countries tax dividends when they are paid and tax [[capital-gains|gains]] when you sell. In the US, holding for more than a year usually means a lower rate. Retirement accounts can delay or remove these taxes. Rules change and differ by country, so check the current ones where you live.
+
+## Risks that deserve respect
+- **Company risk.** Fraud, a failed product or too much debt can wipe out a single share.
+- **Market risk.** Almost everything can fall together, and the recovery can take years.
+- **Liquidity risk.** Shares in tiny companies may have no buyers on the day you need to sell.
+- **Dilution.** New shares issued by the company make your slice smaller.
+- **Borrowing.** Buying with a [[margin-loan|margin loan]] can turn a temporary fall into a permanent loss. See [[leverage]].
+- **Yourself.** Selling after a crash and buying after a boom is the most common way to earn less than the market.
+
+## Moments in stock market history
+| Year | What happened |
+| 1602 | The Dutch East India Company sells shares to the public in Amsterdam |
+| 1792 | Brokers in New York sign the Buttonwood Agreement, the root of the New York Stock Exchange |
+| 1929 | The US market crashes, and keeps falling until 1932 |
+| 1934 | The US creates the Securities and Exchange Commission |
+| 1971 | Nasdaq opens as an electronic market |
+| 1976 | The first index fund for ordinary investors opens in the US |
+| 1987 | The Dow falls more than 22% in one day, October 19 |
+| 2000 to 2002 | Internet shares collapse and the Nasdaq loses 78%[^sec-1929] |
+| 2008 to 2009 | The global financial crisis cuts world share prices roughly in half |
+| 2020 | Markets fall by a third in weeks as the pandemic spreads, then recover within months |
+| 2024 | US share trades move to settlement in one business day |
+
+## Questions people ask
+? How many shares should a beginner buy?
+The number of shares says nothing. Ten shares at $10 and one share at $100 are the same size. What matters is how much of your savings is in one company.
+? Is a $5 share cheaper than a $500 share?
+Not necessarily. Compare the price with earnings, sales or assets per share. A company can split each share into ten, and nothing about its value changes.
+? Can I lose more than I invest?
+Not if you buy shares with your own money. You can if you borrow, sell short or use some [[derivatives]].
+? What happens to my shares if my broker fails?
+In most countries customer shares are kept apart from the broker’s own assets, and a protection scheme covers some losses. It does not cover a fall in price.
+? Should I wait for a crash?
+Nobody rings a bell at the bottom. Some people invest a fixed sum every month so that the decision does not depend on a guess.

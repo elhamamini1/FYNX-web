@@ -5,6 +5,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const map = require('../content/finance-map.cjs'), {load, url} = require('./finance-terms.cjs'), {product} = require('../content/topic-products.cjs');
 const {readingIndex, numerals} = require('../lib/wiki/volumes.cjs');
+const {book, plate, CHECKED} = require('../lib/wiki/books.cjs');
 const SITE = 'https://www.fynxfinanceworld.com', V = '20261231-reading-1', UPDATED = ['2026-12-24', 'December 24, 2026'];
 const esc = v => String(v).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const plain = t => t.replace(/ \(.*\)$/, ''), cap = s => s[0].toUpperCase() + s.slice(1);
@@ -71,7 +72,7 @@ function renderer() {
     const siblings = up.length > 1 ? nodes.get(nodes.get(home).parent).children.flatMap(c => c.names).filter(n => page.get(n.id) !== t.slug) : [];
     const seen = new Set([t.slug]), related = [...nodes.get(home).children.flatMap(c => c.names), ...siblings].filter(n => { const s = page.get(n.id); return !seen.has(s) && seen.add(s); }).slice(0, 8);
     const crumbs = [['Finance Map', map.path], ...(division && division.id !== home ? [[label(division), url(page.get(division.id))]] : [])];
-    const title = heading(t), tool = product(t.slug);
+    const title = heading(t), tool = product(t.slug), long = book(t.slug);
     // A short definition has room for a specific next step. Mirror the real
     // action on the page, without cutting a definition short to make it fit.
     const action = tool?.action.replace(/\bmy\b/g, 'your');
@@ -87,12 +88,13 @@ function renderer() {
 <h1>${esc(t.title)}</h1>
 <p class="ft-definition">${esc(t.definition)}</p>
 <p class="ft-go">${tool ? `<a class="ft-button ft-do" href="${esc(tool.url)}">${esc(tool.action)}</a>` : ''}<a class="ft-button ft-map" href="${map.path}#${home}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15M15 6v15"/></svg>See it on the map</a></p>
+${long ? `<div class="wb"><div class="wb-top">${plate(t.slug)}${long.facts}</div>${long.contents([['example', 'Example'], ['watch', 'What to watch out for'], ['related', 'Related terms']])}</div>` : ''}
 ${section('how', 'How it works', link(t.how))}
-${section('why', 'Why it matters', link(t.why))}
+${section('why', 'Why it matters', link(t.why))}${long ? `\n<div class="wb wb-body">${long.body}${long.jump}</div>` : ''}
 <section class="ft-example" aria-labelledby="example"><h2 id="example">Example</h2><p>${link(t.example)}</p></section>
-${section('watch', 'What to watch out for', link(t.watch))}
+${section('watch', 'What to watch out for', link(t.watch))}${long ? `\n<div class="wb">${long.sources}</div>` : ''}
 ${related.length ? `<section aria-labelledby="related"><h2 id="related">Related terms</h2><ul class="ft-related">${related.map(n => `<li><a href="${url(page.get(n.id))}">${esc(plain(terms.get(page.get(n.id)).title))}</a></li>`).join('')}</ul></section>` : ''}
-<p class="ft-note">Educational information, not investment, tax or legal advice. Examples use round numbers. Rules differ by country. Updated <time datetime="${UPDATED[0]}">${UPDATED[1]}</time>.</p></article>
+<p class="ft-note">Educational information, not investment, tax or legal advice. Examples use round numbers. Rules differ by country. Updated <time datetime="${long ? CHECKED : UPDATED[0]}">${long ? 'January 1, 2027' : UPDATED[1]}</time>.</p></article>
 <aside class="ft-side" aria-labelledby="place">${bookLink(t.slug,division?.id)}<h2 id="place">Where it sits</h2>${branch(home)}${others.length ? `<div class="ft-also"><h3>Also on the map</h3><ul>${others.map(id => `<li><a href="${map.path}#${id}">${chain(id).slice(1, -1).map(label).map(esc).join(' › ') || esc(label(nodes.get(id)))}</a></li>`).join('')}</ul></div>` : ''}</aside></div>
 <section class="ft-all" aria-labelledby="all"><h2 id="all">All of finance on one map</h2><p>This is one of ${terms.size} topics on the ${map.name}. Drag, zoom and tap any name to see what it means and what it connects to.</p>${strip(home)}<p><a class="ft-button" href="${map.path}">Open the full map</a></p></section>
 <details class="ft-markets"><summary>Market snapshots</summary><div data-live-pulse></div></details>
@@ -101,7 +103,7 @@ ${related.length ? `<section aria-labelledby="related"><h2 id="related">Related 
       .replace(/<!-- discovery-schema:start -->[\s\S]*?<!-- discovery-schema:end -->/, () => `<!-- discovery-schema:start --><script type="application/ld+json">${json(schema)}</script><!-- discovery-schema:end -->`)
       .replace(/<!-- search-identity:start -->[\s\S]*?<!-- search-identity:end -->/, '')
       .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>\n<meta name="description" content="${esc(summary)}">\n<link rel="canonical" href="${SITE}${url(t.slug)}">`)
-      .replace(/<link rel="stylesheet" href="\/assets\/css\/finance-map\.css[^>]*>/, `<link rel="stylesheet" href="/assets/css/finance-map.css?v=${V}"><link rel="preload" href="/assets/fonts/wiki/source-serif-4.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/css/finance-terms.css?v=${V}">`)
+      .replace(/<link rel="stylesheet" href="\/assets\/css\/finance-map\.css[^>]*>/, `<link rel="stylesheet" href="/assets/css/finance-map.css?v=${V}"><link rel="preload" href="/assets/fonts/wiki/source-serif-4.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/css/finance-terms.css?v=${V}">${book(t.slug) ? `<link rel="stylesheet" href="/assets/css/wiki-books.css?v=${CHECKED}">` : ''}`)
       .replace(/<script src="\/assets\/js\/desk\/finance-map\.js[^>]*><\/script>\n?/, '').replace(' data-no-assistant', '')
       .replace('Skip to the map', 'Skip to the definition')
       .replace(/<noscript><p class="notice">Enable JavaScript[\s\S]*?<\/noscript>/, '');

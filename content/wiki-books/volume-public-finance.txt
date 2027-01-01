@@ -1,0 +1,50 @@
+Questions it answers | Where does public money come from, where does it go and who pays later?
+Three sources | Taxes, charges and borrowing
+US Treasury debt in the market | $32.5 trillion in November 2026[^sifma-treasury]
+Key difference from a household | A government can tax, and some can issue their own currency
+
+## What makes it different
+@photo capitol
+A company that loses money closes. A government cannot close, and it does many things that nobody would buy one at a time, such as defense, courts and street lights. People who do not pay cannot be kept in the dark, so the cost is shared through tax.
+That gives public finance two questions that private finance does not have. Is it efficient? And is it fair? People who agree on every number can still disagree on the answer, because the second question is about values.
+
+## Money in
+| Source | Examples | Who carries it |
+| [[direct-tax|Direct taxes]] | [[income-tax|Income]], [[corporate-tax|company profit]], [[property-tax|property]] | The person or firm taxed, at least at first |
+| [[indirect-tax|Indirect taxes]] | [[value-added-tax|VAT]], sales tax, fuel and tobacco duty | Mostly buyers |
+| Social contributions | Payroll tax for pensions and health | Workers and employers |
+| [[non-tax-revenue|Other income]] | Fees, fines, dividends from state companies | Users |
+| [[public-debt|Borrowing]] | Bonds and bills | Future taxpayers |
+The person who sends the payment is not always the person who bears it. A tax on employers may lead to lower pay rises. Economists call this tax incidence.
+A tax is progressive if it takes a larger share from higher incomes and regressive if it takes a larger share from lower ones. Income tax is usually the first, and a flat sales tax on food is usually the second. See [[progressive-tax]].
+
+## Money out
+| Kind | Examples | Lasting value |
+| Running costs | Teachers, nurses, soldiers | The service itself |
+| [[welfare|Transfers]] | Pensions, unemployment pay, child benefits | Income for families |
+| [[capital-expenditure|Investment]] | Roads, schools, power lines | Used for decades |
+| [[government-interest-payments|Interest]] | Payments to bondholders | The cost of past borrowing |
+The split matters when money is short. Cutting investment is easy, because nobody misses a bridge that was never built, and expensive later.
+
+## Deficit and debt
+People mix these up all the time. The deficit is this year’s gap. The debt is the sum of all past gaps that have not been repaid. A smaller deficit still makes the debt larger.
+| Year | Income | Spending | Deficit | Debt at the end |
+| 1 | $900 billion | $1,000 billion | $100 billion | $1,100 billion |
+| 2 | $950 billion | $1,010 billion | $60 billion | $1,160 billion |
+| 3 | $1,020 billion | $1,000 billion | −$20 billion, a surplus | $1,140 billion |
+To judge whether debt is heavy, compare it with the size of the economy and with the interest bill. If the economy grows faster than the debt, the burden shrinks without repaying anything. If interest rates rise above growth, the opposite can happen quickly. See [[debt-sustainability]].
+
+## A rail line, from idea to bill
+A city plans a $2 billion line. It sells 30-year bonds at 4.5% and pays about $123 million a year. Fares bring in $90 million and running costs are $110 million. So the yearly gap is $143 million, before counting cleaner air, shorter trips and higher land values.
+Is that a bad project? Not necessarily. Roads rarely pay for themselves either. The honest way is to write down the gap, say who will cover it, and then decide whether the benefits are worth it.
+
+## Steering the economy
+In a slump, tax income falls and unemployment pay rises with no one voting for it. These [[automatic-stabilizers|automatic stabilizers]] soften the blow. Governments can go further by spending more or taxing less. The risk is acting late, when the recovery has already begun and the extra money feeds [[inflation]]. How strong these effects are is one of the oldest arguments in economics. See [[fiscal-policy]].
+
+## How to read a budget
+- Look for the total first, then for what changed from last year.
+- Separate one-time money from money that repeats.
+- Compare the plan with what was really spent the year before.
+- Check the growth forecast. Optimistic growth hides deficits.
+- Find the cost in later years. Many promises start small.
+- Look for the audit report. It comes out quietly and says the most. See [[public-audit]].

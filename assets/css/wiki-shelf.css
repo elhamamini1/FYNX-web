@@ -9,13 +9,17 @@
 .wiki-home.js header .brand{opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .wiki-home.js header.stuck .brand{opacity:1;visibility:visible}
 
-.hero.opening{background:none;padding:clamp(44px,8vw,104px) 5% 0;isolation:auto}
-.hero.opening:before{content:none}
+.hero.opening{background:var(--bg);padding:clamp(44px,8vw,104px) 5% clamp(40px,5vw,76px);isolation:auto;z-index:1}
+/* The engraved skyline behind the search. It blends into the page color, so no edge shows, and fades out above the featured book. */
+.hero.opening:before{content:"";z-index:-1;background:url(/assets/img/wiki/skyline.webp) center bottom/100% auto no-repeat;mix-blend-mode:multiply;--fade:linear-gradient(transparent,#000 7%,#000 78%,transparent);-webkit-mask-image:var(--fade);mask-image:var(--fade);pointer-events:none}
+[data-theme=dark] .hero.opening:before{mix-blend-mode:screen}
+/* On phones the picture is 118vw wide and 39vw high, below the links. */
+@media(max-width:900px){.hero.opening{padding-bottom:38vw}.hero.opening:before{background-size:118% auto;--fade:linear-gradient(transparent calc(100% - 39vw),#000 calc(100% - 31vw),#000 calc(100% - 7vw),transparent)}}
 .hero.opening h1{max-width:none;font:400 clamp(58px,8.4vw,116px)/1 var(--serif);letter-spacing:-.05em;margin:0 0 18px;white-space:nowrap}
 .hero.opening h1 b{font-family:Inter,Arial,sans-serif;font-weight:800;letter-spacing:-.065em;font-size:.86em}
 .hero.opening h1 i{color:var(--accent);padding-right:.04em}
 .hero.opening>p{font-size:clamp(16px,1.35vw,20px)}
-.hero.opening .finder{width:min(100%,680px);max-width:none;margin-top:32px;border-radius:40px;border-color:transparent;background:var(--soft);box-shadow:none;padding:6px 6px 6px 24px;z-index:6}
+.hero.opening .finder{width:min(100%,680px);max-width:none;margin-top:32px;border-radius:40px;border-color:transparent;background:var(--soft);box-shadow:0 0 0 1px var(--line);padding:6px 6px 6px 24px;z-index:6}
 .hero.opening .finder button{width:48px;height:48px;padding:0;border-radius:50%;justify-content:center;font-size:0;gap:0;flex:none}
 .hero.opening .finder input{height:48px}
 .hero.opening .finder button .icon{display:block}

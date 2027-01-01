@@ -1,0 +1,94 @@
+What it is | Spreading money so that no single failure can ruin you
+Also known as | Not putting all your eggs in one basket
+What it reduces | The risk that comes from one company, industry or country
+What it cannot remove | The risk of the whole market falling
+Key measure | Correlation, how closely two investments move together
+Cheapest common tool | A broad index fund
+Linked idea | Modern portfolio theory, Harry Markowitz, 1952
+
+## An old idea with a modern proof
+Merchants who sent cargo by sea learned to split it among several ships. If one sank, they were poorer and not finished. Shipping insurance grew from the same thought.
+@photo ships
+In 1952 the economist Harry Markowitz put numbers on it. He showed that the risk of a [[portfolio-management|portfolio]] depends less on how risky each holding is than on how the holdings move together. Two risky investments that rise and fall at different times can make a mix that is calmer than either one. The work later won a Nobel Prize and became the base of [[modern-portfolio-theory|modern portfolio theory]].
+
+## Two kinds of risk
+| Measure | Specific risk | Market risk |
+| What it is | Something happens to one company or industry | Something happens to everything |
+| Examples | A failed drug trial, a fraud, a strike | A recession, a jump in interest rates, a pandemic |
+| Can you spread it away? | Mostly yes | No |
+| Are you paid to take it? | Not reliably | Over long periods, usually |
+The last line is the strongest argument for diversifying. Markets tend to reward risks that nobody can avoid. There is no reason for them to reward a risk you could have removed for free.
+
+## How many holdings are enough?
+@chart holdings-risk
+The curve drops fast and then flattens. Going from one company to ten removes most of the risk that can be removed. Going from thirty to forty barely shows. In this model the mix can never be calmer than 15%, because part of every share’s movement is shared with all the others.
+Counting names is not enough, though. Twenty technology companies are closer to one large bet than to twenty. Real studies also find that a handful of companies produce most of the market’s long-run gain, so with a small list there is a good chance of missing them. Owning the whole market through an [[index-fund|index fund]] guarantees you hold the winners, along with everything else.
+
+## Correlation in plain words
+Correlation runs from −1 to +1. At +1, two investments always move in step. At 0, one tells you nothing about the other. At −1, they move in exact opposition.
+| Pair | Typical relationship |
+| Two large banks in the same country | High and positive |
+| US shares and European shares | Positive, often 0.7 or more in recent decades |
+| Shares and high-quality government bonds | Changes over time: negative for much of 2000 to 2020, positive in the 2022 inflation shock |
+| Shares and gold | Close to zero on average, and unstable |
+| Shares and cash | Close to zero |
+Correlation is measured from the past and can change exactly when you need it. In a panic, people sell whatever they can, and things that seemed unrelated drop together. In 2022, US shares and ten-year Treasury bonds both fell about 18%.[^datahub-returns]
+
+## Layers of diversification
+@photo earth
+- **Across companies.** So that one scandal or bankruptcy is a small line in your statement.
+- **Across industries.** Banks, medicine, energy and software face different problems.
+- **Across countries.** The US made up 43.7% of world share value at the end of 2025, so a US-only investor ignores more than half the market.[^sifma-facts]
+- **Across asset classes.** [[stocks|Shares]], [[bonds]], [[real-estate|property]], [[gold]] and cash respond to different forces. See [[asset-allocation]].
+- **Across time.** Investing a set amount every month spreads the price you pay.
+- **Across your own life.** If you work for an oil company in an oil town, your pay and house already depend on oil. Your savings should not.
+
+## A worked example
+Two investors each have $50,000. Ana puts it all in one company. Ben splits it among 100 companies, $500 each.
+| What happens | Ana | Ben |
+| Ana’s company fails, and Ben owns some too | Loses $50,000 | Loses $500 |
+| One company rises tenfold | Gains $450,000 if it is the one she picked | Gains $4,500 |
+| The whole market falls 30% | Loses about $15,000 | Loses about $15,000 |
+Ben gives up the chance of a spectacular win and the chance of ruin. He is not protected from the third line. For that he would need assets other than shares, and he would accept a lower expected return in exchange.
+
+## Mixing shares and bonds
+Suppose shares fall 30% in a bad year and bonds gain 5%.
+| Mix of shares and bonds | Result in that year | On $100,000 |
+| 100 / 0 | −30.0% | $70,000 |
+| 80 / 20 | −23.0% | $77,000 |
+| 60 / 40 | −16.0% | $84,000 |
+| 40 / 60 | −9.0% | $91,000 |
+| 20 / 80 | −2.0% | $98,000 |
+Now picture a year in which bonds lose 15% as well. The 60/40 mix falls 24%. The table is a guide to common bad years, and not a promise about the next one.
+
+## Keeping the mix: rebalancing
+Left alone, a portfolio drifts toward whatever has risen most. Start at 60% shares and 40% bonds. If shares double while bonds stand still, you now have 75% in shares, and far more risk than you chose.
+[[rebalancing|Rebalancing]] means selling some of what grew and buying what lagged, or sending new savings to the smaller part. Many people do it once a year or when a part is more than five percentage points away from its target. It is uncomfortable, because you are always buying what has just done badly. Mind the taxes in accounts where sales are taxed.
+
+## False diversification
+- **Five funds, one portfolio.** Large US funds often share the same top ten companies. Look at the holdings, not the names.
+- **A market index that has become narrow.** When a few giants make up a third of an index, the index carries their risk.
+- **Many accounts.** Having three brokers does not spread investment risk if all three hold the same thing.
+- **Home bias.** Most people own far too much of their own country because it feels familiar.
+- **Employer shares.** Workers at failed companies have lost their jobs and their savings in the same week.
+
+## Can you have too much?
+Yes, in two ways. Owning so many overlapping funds that you pay active fees for what is really an index is a waste, and it even has a nickname, diworsification. Adding an investment you do not understand just because it is different brings new risks that no chart will show you.
+The famous critics of diversification, such as Warren Buffett, argue that people who truly know a few businesses should concentrate. He has also said that most people do not and should buy a low-cost index fund.
+
+## Simple ways to get there
+| Approach | Pieces | Effort |
+| Target-date fund | One fund that becomes more cautious as you near retirement | Very low |
+| World share fund plus bond fund | Two | Low |
+| Domestic, foreign, bonds, property | Four or five | Yearly rebalancing |
+| Individual shares | Thirty or more across industries | High |
+
+## Questions people ask
+? Does diversification lower my return?
+It lowers the chance of the highest return and of the lowest. Your expected return depends mainly on how much is in shares and how much you pay in fees.
+? Is cryptocurrency a diversifier?
+It has sometimes moved on its own and sometimes fallen together with technology shares. A short, changing record is weak evidence. See [[cryptocurrency]].
+? I only have $200. Can I diversify?
+Yes. One share of a broad ETF or a fund with a low minimum holds hundreds or thousands of companies.
+? Did diversification fail in 2008?
+It failed across kinds of shares, which all fell. High-quality government bonds rose that year. People who held both lost much less.

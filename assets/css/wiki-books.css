@@ -1,0 +1,89 @@
+/* Long books: fact box, contents, tables, charts, photographs and sources. Shared by Finance Map and Wiki pages. */
+.wb{--c1:#b07a0c;--c2:#2f6db5;--c3:#a8483a;--wb-bg:#fffefa;--wb-panel:#f6f3ea;min-width:0}
+html[data-theme=dark] .wb{--c1:#c48a25;--c2:#4f8edb;--c3:#d4614f;--wb-bg:#0e0e0e;--wb-panel:#191815}
+.wb *{min-width:0}
+.wb-top{display:grid;grid-template-columns:190px minmax(0,1fr);gap:26px;align-items:start;margin:30px 0 0}
+.wb-plate{position:relative;aspect-ratio:.72;border-radius:2px 6px 6px 2px;padding:9% 9% 9% 13%;color:#fff6dd;display:flex;flex-direction:column;background:linear-gradient(90deg,#0005 0,#fff2 2%,#fff0 4%,#0003 6%,#fff1 8%,#fff0 11%),linear-gradient(150deg,#ffffff1f,#fff0 42%,#0000002e),var(--cloth);box-shadow:0 10px 24px #0003}
+.wb-plate small{font:600 9px/1 Inter,"Wiki Sans",sans-serif;letter-spacing:.2em;color:#edcf8e}
+.wb-plate img{width:100%;height:auto;margin:auto 0}
+.wb-plate b{font:500 22px/1.05 var(--serif);letter-spacing:-.03em;overflow-wrap:normal}
+.wb-plate.pale{color:#3a2a12}.wb-plate.pale small{color:#5b4318}.wb-plate.pale img{filter:brightness(.2) sepia(.4)}
+.wb .wb-facts{margin:0;border-top:1px solid var(--line)}
+.wb>.wb-facts{margin-top:26px}
+.wb-facts div{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:6px 18px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.45}
+.wb-facts dt{color:var(--muted)}
+.wb-facts dd{margin:0;color:var(--ink);font-weight:600}
+.wb .wb-contents{position:static;margin:28px 0 0;padding:20px 24px;border:0;border-radius:12px;background:var(--wb-panel);max-height:none;overflow:visible;scroll-margin-top:90px;display:block;white-space:normal}
+.wb-contents strong{font:500 23px/1.2 var(--serif);letter-spacing:-.02em;display:inline;margin:0}
+.wb-contents>span{color:var(--muted);font-size:14px;margin-left:12px}
+.wb-contents ol{columns:2;column-gap:30px;margin:12px 0 0;padding:0;list-style:none;counter-reset:wb}
+.wb-contents li{counter-increment:wb;break-inside:avoid;margin:0}
+.wb .wb-contents a{display:flex;gap:10px;padding:7px 0;min-height:0;color:var(--ink);font-size:15px;line-height:1.4;text-decoration:none}
+.wb-contents a:before{content:counter(wb);color:var(--accent);font-size:13px;line-height:21px;min-width:18px;font-variant-numeric:tabular-nums}
+.wb .wb-contents a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.wb section{scroll-margin-top:84px}
+.wb-body>section{margin-top:44px;border:0;padding:0}
+.wb section>h2{margin:0 0 12px!important;font-size:clamp(26px,2.3vw,32px)!important;line-height:1.16!important}
+.wb section>p{margin:0 0 14px!important;font-size:18px;line-height:1.66}
+.wb ul{margin:4px 0 20px;padding-left:20px;font-size:18px;line-height:1.6;color:inherit}
+.wb li{margin:0 0 9px;padding-left:4px}
+.wb li::marker{color:var(--accent)}
+.wb :is(p,ul li,td,th,dd,figcaption,.wb-sources li) a:not(#x){display:inline!important;min-height:0!important;min-width:0!important;padding:0!important;color:inherit!important;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:1px;text-underline-offset:4px}
+.wb sup{line-height:0;font-size:12px}
+.wb :is(.wb .wb,sup) a:not(#x){text-decoration:none;color:var(--accent)!important;padding:8px 3px!important;font-weight:600}
+.wb-scroll{overflow-x:auto;margin:18px 0 24px;-webkit-overflow-scrolling:touch}
+.wb table{width:100%;min-width:0;border-collapse:collapse;font-size:15.5px;line-height:1.45;font-variant-numeric:tabular-nums}
+.wb :is(th,td){padding:11px 14px 11px 0;border:0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:84px;overflow-wrap:break-word;background:none;color:inherit}
+.wb thead{background:none}
+.wb thead th{color:var(--muted);font-size:13.5px;font-weight:600}
+.wb tbody th{font-weight:600;color:var(--ink)}
+.wb figure{margin:26px 0 30px}
+.wb-chart{padding:20px 22px;border-radius:12px;background:var(--wb-panel)}
+.wb-chart figcaption{font:600 16px/1.35 Inter,"Wiki Sans",sans-serif;color:var(--ink);margin:0 0 14px}
+.wb-chart svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;overflow:visible}
+.wb-chart svg text{font:11px Inter,"Wiki Sans",sans-serif;fill:var(--muted)}
+.wb-chart .grid{stroke:var(--line);stroke-width:1;fill:none}
+.wb-chart .base{stroke:var(--muted)}
+.wb-chart .line{fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.wb-chart .end{fill:var(--c);stroke:var(--wb-panel);stroke-width:2}
+.wb .c1{--c:var(--c1)}.wb .c2{--c:var(--c2)}.wb .c3{--c:var(--c3)}
+.wb .wb-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;font-size:14px;line-height:1.4;color:var(--ink)}
+.wb-key span:before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);margin-right:7px;vertical-align:middle}
+.wb-bars{display:grid;gap:12px}
+.wb-bars>div{display:grid;grid-template-columns:minmax(0,34%) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:14.5px;line-height:1.3}
+.wb-bars span{color:var(--ink)}
+.wb-bars i{display:block;height:18px}
+.wb-bars b{display:block;height:100%;min-width:2px;background:var(--c1);border-radius:0 4px 4px 0}
+.wb-bars em{font-style:normal;font-weight:600;color:var(--ink);min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+.wb .wb-small{font-size:13.5px!important;line-height:1.5!important;color:var(--muted)!important;margin:14px 0 0!important}
+.wb-data{margin:10px 0 0;padding:0;color:var(--muted)}
+.wb-data summary{display:inline-flex;align-items:center;min-height:40px;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer}
+.wb-data .wb-scroll{margin:4px 0 0}
+.wb-data table{font-size:14px}
+.wb-photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--wb-panel)}
+.wb-art img{aspect-ratio:16/10;object-position:50% 40%}
+.wb-photo figcaption{margin-top:9px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.wb-photo figcaption a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.wb-question{padding:16px 0 4px;border-top:1px solid var(--line)}
+.wb .wb-question h3{display:block;margin:0 0 6px;font:500 21px/1.3 var(--serif)!important;letter-spacing:-.015em;color:var(--ink)}
+.wb-question p{margin:0 0 12px;font-size:17px;line-height:1.6}
+.wb-sources{margin-top:44px}
+.wb-sources ol{margin:0;padding-left:26px;font-size:15px;line-height:1.55;color:var(--muted)}
+.wb-sources li:target{background:var(--wb-panel);color:var(--ink)}
+.wb .wb-jump{position:sticky;bottom:20px;z-index:3;display:table;margin:34px auto 0;padding:12px 20px;border-radius:26px;background:var(--ink);color:var(--wb-bg)!important;font:600 14px/1.2 Inter,"Wiki Sans",sans-serif;text-decoration:none;box-shadow:0 4px 16px #0004}
+@media(max-width:700px){
+ /* The first facts sit beside the cover and the rest use the full width. */
+ .wb-top{display:flow-root}.wb-plate{float:left;width:124px;margin:0 18px 12px 0;padding:11px 10px 11px 15px}.wb .wb-top .wb-facts{border:0}
+ .wb-plate b{font-size:13.5px}.wb-plate small{font-size:6.5px}
+ .wb-top .wb-facts div{grid-template-columns:1fr;gap:1px;padding:8px 0;font-size:14.5px}
+ .wb .wb-contents{padding:16px 18px}
+ .wb-contents ol{columns:1}
+ .wb .wb-contents a{padding:9px 0;min-height:44px;align-items:center}
+ .wb section>p,.wb ul{font-size:17px}
+ .wb table{font-size:14.5px}
+ .wb :is(th,td){padding-right:12px;min-width:92px}
+ .wb-chart{padding:16px 14px;margin-inline:-6px}
+ .wb-bars>div{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+ .wb-bars i{grid-row:2;grid-column:1/-1;height:12px}
+}
+@media print{.wb-jump,.wb-contents{display:none}.wb-data{display:none}}

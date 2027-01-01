@@ -46,7 +46,7 @@ function build(out,{preview=false}={}) {
   write(indexFile,index);
   write(atlasFile,comparisons);
   const asset=file=>'/'+file+'?v='+digest(read(file));
-  const assets={assistant:asset('assets/js/fynx-assistant.js'),discovery:asset('assets/js/discovery.js'),atlas:'/'+atlasFile,theme:asset('assets/js/site-theme-init.js'),css:asset('assets/css/wiki.css'),shelf:asset('assets/css/wiki-shelf.css'),home:asset('assets/js/wiki-home.js'),formulas:asset('assets/js/wiki-formulas.js'),practice:asset('assets/js/wiki-practice.js'),ui:asset('assets/js/wiki.js'),search:asset('assets/js/wiki-search.js'),index:'/'+indexFile};
+  const assets={assistant:asset('assets/js/fynx-assistant.js'),discovery:asset('assets/js/discovery.js'),atlas:'/'+atlasFile,theme:asset('assets/js/site-theme-init.js'),css:asset('assets/css/wiki.css'),shelf:asset('assets/css/wiki-shelf.css'),books:asset('assets/css/wiki-books.css'),home:asset('assets/js/wiki-home.js'),formulas:asset('assets/js/wiki-formulas.js'),practice:asset('assets/js/wiki-practice.js'),ui:asset('assets/js/wiki.js'),search:asset('assets/js/wiki-search.js'),index:'/'+indexFile};
   const routeFile='assets/config/url-routes.json', libraryFile='assets/resource-index.json';
   const routes=JSON.parse(read(routeFile));
   const library=JSON.parse(read(libraryFile)).filter(r=>!wikiRoute(r.url));

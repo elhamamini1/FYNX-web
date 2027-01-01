@@ -1,0 +1,106 @@
+What it is | Money for young companies in exchange for shares
+Who provides it | Funds backed by pension plans, endowments, companies and wealthy families
+Typical fund life | About ten years, often extended
+Usual fee | Around 2% a year plus 20% of profits
+What it looks for | A chance to grow many times over
+Most common result | A loss or a small return on a single investment
+How it ends | A sale, an IPO or a write-off
+
+## Who needs venture capital
+A bakery that earns steady profit can get a bank loan. A team with a prototype, no sales and no property cannot. If the idea fails there is nothing to repay with, and if it succeeds the bank only gets its interest. The deal makes no sense for a lender.
+It can make sense for an owner. Venture capital funds buy shares instead of lending. They accept that many investments will fail, because a single large success can pay for all of them. That logic shapes everything else, including what kinds of company they want and how they behave after investing.
+This is a narrow tool. Only a tiny fraction of new businesses ever receive it. Restaurants, shops, consultancies and most family firms are better served by savings, customers, bank loans and grants.
+
+## How a fund is built
+@photo wafer
+| Person | Role |
+| Limited partners | Pension funds, universities, insurers and families who supply the money |
+| General partner | The firm that chooses, manages and sells the investments |
+| Portfolio company | A startup the fund has invested in |
+| Founders | Run the company and usually hold common shares |
+The money is not handed over at once. Investors promise an amount, and the fund calls for it over several years. New investments are mostly made in the first three to five years, and the rest of the time is spent helping, adding money and selling. US private funds usually rely on exemptions that limit who can invest.[^sec-private]
+The standard price is 2 and 20. On a $100 million fund, 2% a year is $2 million a year, or as much as $20 million over ten years. If the fund returns $300 million, the profit is $200 million, and the managers keep 20% of that, or $40 million. This share is called [[private-equity|carried interest]].
+
+## The stages
+| Round | What exists | Typical use of the money |
+| Pre-seed | An idea and a team | Build a first version |
+| Seed | A prototype, a few users | Find out whether people want it |
+| Series A | Early sales | Build a repeatable way to sell |
+| Series B | A working machine | Grow staff and markets |
+| Series C and later | A large company | Expand abroad, buy rivals, prepare to list |
+Each round sets a new price. If it is higher than the last, it is an up round. If lower, a down round, which hurts morale and can trigger protections for earlier investors. Very early money sometimes comes as a [[safe-note|SAFE]], an agreement that turns into shares later. Individuals who invest their own money at this stage are [[angel-investor|angel investors]].
+
+## Pre-money, post-money and dilution
+A startup is worth $8 million before a deal, and a fund invests $2 million. The pre-money value is $8 million and the post-money value is $10 million. The fund owns 2 ÷ 10, or 20%.
+Every round makes earlier slices smaller. Follow a founder who starts with everything.
+| After | New investors take | Founder keeps | Company value | Founder’s share is worth |
+| Start | 0% | 100% | Unknown | Unknown |
+| Seed | 20% | 80% | $10 million | $8 million |
+| Series A | 20% | 64% | $40 million | $25.6 million |
+| Series B | 15% | 54.4% | $120 million | $65.3 million |
+| Series C | 10% | 49.0% | $400 million | $195.8 million |
+The slice halves while its value multiplies. Employee share pools take a further part, which the table leaves out.
+
+## Why a few winners pay for everything
+@chart vc-fund
+Take a $100 million fund that puts $4 million into each of 25 companies. Fifteen fail. Eight return what was invested, $32 million. Two return 30 times, $240 million. The total is $272 million, and 88% of it came from two companies.
+This pattern is called a power law. It explains three habits that puzzle outsiders.
+- Funds turn down good businesses that could triple, because tripling does not move the fund.
+- They push companies to grow fast even when it burns cash.
+- They worry more about missing a giant than about backing a failure.
+It also explains why results differ so much between funds. The best have done extremely well, and the middle has often not beaten ordinary shares after fees.
+
+## The term sheet
+A [[term-sheet|term sheet]] sets out the deal. The price gets the headlines, and the other lines can matter more.
+| Term | What it does | Why founders should care |
+| Liquidation preference | Investors get their money back first in a sale | At 1x it is standard. At 2x or more it can leave founders nothing |
+| Participation | After getting money back, investors also share in the rest | Counts twice |
+| Board seats | Who controls big decisions | Founders can be replaced |
+| Anti-dilution | Protects investors in a down round | Founders carry the loss |
+| Pro rata right | Lets investors keep their percentage later | Usually reasonable |
+| Vesting | Founders earn their shares over about four years | Protects the team if someone leaves |
+| Option pool | Shares set aside for staff | Often taken from the founders’ side |
+An example of the first line. Investors put in $20 million with a 1x preference and own 40%. The company is sold for $25 million. The investors take $20 million and everyone else shares $5 million. If it is sold for $200 million, they convert to ordinary shares and take 40%, or $80 million.
+
+## Getting out
+- **Acquisition.** The most common good result. See [[mergers-and-acquisitions]].
+- **IPO.** The most visible. Many of the largest US technology companies had venture backing when they listed.[^ritter-vc] See [[initial-public-offering|IPO]].
+- **Secondary sale.** Shares are sold to another private investor.
+- **Failure.** The company closes and the investment is written off.
+A fund that turns $1 into $3 sounds impressive. Over seven years that is 17% a year. Over ten, it is less than 12%. Time matters as much as the multiple, which is why investors look at both the multiple and the [[internal-rate-of-return|internal rate of return]].
+
+## How investors judge a startup
+| Question | What they want to see |
+| Team | People who know the problem and can recruit others |
+| Market | Large enough to support a huge company |
+| Product | Something users would miss if it vanished |
+| Growth | Sales rising every month without the cost of selling rising faster |
+| Unit economics | Each customer brings more than it costs to win and serve |
+| [[burn-rate|Burn rate]] | Cash used each month, and how many months are left |
+A company with $3 million in the bank that spends $250,000 a month more than it earns has 12 months of runway. Raising money takes around six, so the founders need to start now.
+
+## Where the model struggles
+- Research that needs fifteen years does not fit a ten-year fund.
+- Fashion drives prices. Money floods into one theme, companies raise too much, and most fail together.
+- Networks matter. Founders outside a few cities and social circles find it harder to get a meeting, and women and minority founders receive a small share of the money.
+- Growth at any cost can hurt customers, staff and the business itself.
+
+## Key dates
+| Year | Event |
+| 1946 | American Research and Development, one of the first venture firms, is founded |
+| 1957 | It invests $70,000 in Digital Equipment, which becomes worth hundreds of millions |
+| 1958 | A US law creates small business investment companies |
+| 1972 | Kleiner Perkins and Sequoia Capital open in California |
+| 1979 | US rules let pension funds invest in venture capital |
+| 1999 to 2001 | The internet boom and bust |
+| 2021 | Record investment worldwide, followed by a sharp fall |
+
+## Questions people ask
+? What is the difference between venture capital and private equity?
+Venture funds buy minority stakes in young companies and expect many failures. [[private-equity|Private equity]] funds usually buy control of mature companies, often with debt, and expect few.
+? Do founders have to repay the money if they fail?
+Normally no. It bought shares. It was not a loan.
+? Can I invest in venture capital?
+Direct access is mostly limited to wealthy or professional investors. Some listed funds and regulated crowdfunding sites are open to others, with the same high chance of loss.
+? How long does raising a round take?
+Three to six months is common, from first meetings to money in the bank.
