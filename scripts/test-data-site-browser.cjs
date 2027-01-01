@@ -80,7 +80,7 @@ async function main() {
       if (name === 'phone') {
         await page.goto(base + '/');
         await page.tap('.menu-toggle');
-        await page.tap('#data-nav a[href="/catalog"]');
+        await page.tap('#fynx-suite-menu .place[href$="/catalog"]');
         await page.waitForURL('**/catalog');
         await page.waitForSelector('#list .row');
         await page.goto(base + '/');

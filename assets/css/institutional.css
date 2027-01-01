@@ -33,6 +33,16 @@ body[data-suite] .fynx-family a:is([aria-current],:hover){color:#fff}
 .fynx-family a[aria-current]:after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:#8fe8c2}
 body[data-suite] :is(header,.fynx-family) :focus-visible{outline:2px solid #8fe8c2;outline-offset:2px}
 
+/* The line moves to a tab as soon as it is tapped (assets/js/suite-menu.js), while the next page loads. */
+body[data-suite] .fynx-family a{transition:color .16s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body[data-suite] .fynx-family a:is(:active,[data-going]){color:#fff}
+.fynx-family a[data-going]:after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:#8fe8c2;animation:fynx-tab .24s cubic-bezier(.22,.8,.3,1)}
+.fynx-family a[aria-current]:after{transition:transform .2s ease-in}
+.fynx-family:has([data-going]) a[aria-current]:after{transform:scaleX(0)}
+.fynx-family:has([data-going]) a[aria-current]{color:#8d9490}
+@keyframes fynx-tab{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.fynx-family a:after{animation:none!important;transition:none!important}}
+
 /* First screen. It is black in both themes, so the three products open the same way. */
 body[data-suite] :is(.mast h1,.ent-hero h1,.hero h1){font:500 clamp(36px,4.2vw,58px)/1.06 var(--fw-sans);letter-spacing:-.035em;margin:0;text-wrap:balance}
 body[data-suite] :is(.mast .lead,.ent-hero .ent-lead,.hero .lead){font:400 17px/1.55 var(--fw-sans);letter-spacing:-.005em;margin:0;max-width:540px}

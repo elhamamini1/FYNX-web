@@ -1262,5 +1262,11 @@
   "market-memory.html": {
     "title": "How Gold, Stocks and Forex Reacted to Fed Decisions | FYNX",
     "description": "See how gold, the S&P 500, the Nasdaq, currencies and crypto moved after every Federal Reserve decision since 2016, compared with ordinary days."
+  },
+  "fynx.html": {
+    "name": "All Products",
+    "description": "Choose where to go across FYNX: News, Terminal, Data, API, Enterprise, Practice Trading and the iPhone app, with what each product does and its status.",
+    "image": "company",
+    "title": "All FYNX Products: News, Terminal, Data and API | FYNX"
   }
 }
