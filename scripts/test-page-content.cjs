@@ -49,7 +49,37 @@ test('A page without its own structured data gets a breadcrumb and a page record
   const once = transformPage('markets/energy.html', page).html, twice = transformPage('markets/energy.html', once).html;
   assert.equal(once, twice); const types = inspect(once).schemas.flatMap(s => s['@graph']).map(s => s['@type']); assert.deepEqual(types, ['BreadcrumbList', 'WebPage']);
 });
+test('The older server-rendered header is covered until the shared header is complete', () => {
+  const css = read('assets/css/terminal-header.css'), init = read('assets/js/site-theme-init.js');
+  assert.match(css, /html\.masthead-boot body\[data-fynx-terminal\]::before/);
+  for (const part of ['#header', '.discovery-header', '.terminal-navigation', '.nav-menu']) assert(css.slice(css.indexOf('html.masthead-boot body'), css.indexOf('html.masthead-boot body[data-fynx-terminal]::before')).includes(part), part);
+  // The early requests only help when they match the addresses the header itself loads.
+  const header = read('assets/js/terminal-header.js'), menu = read('assets/js/public-menu.js');
+  for (const [file, source] of [['public-menu.css', header], ['public-menu.js', header], ['public-sections.js', menu], ['page-name.js', menu]]) {
+    const at = text => text.match(new RegExp(file.replace('.', '\\.') + '\\?v=([\\w-]+)'))[1];
+    assert.equal(at(init), at(source), file);
+  }
+});
 test('Public pages hold the header at its final size on phones', () => {
   assert.match(read('assets/js/site-theme-init.js'), /classList\.add\('masthead-boot','fynx-public'\)/);
   assert.match(read('assets/css/terminal-header.css'), /html\.fynx-public body\[data-fynx-terminal\]:not\(\.terminal-masthead-ready\) > \.discovery-header/);
+});
+test('Calculators and guides show the same sections, in the same order, as the shared header', () => {
+  const list = source => [...source.matchAll(/\['([^']+)',\s*'(\/[^']*)'/g)].map(m => m.slice(1, 3).join(' '));
+  const header = read('assets/js/terminal-header.js'), menu = read('assets/js/public-menu.js');
+  const shared = list(header.slice(header.indexOf('const primary = ['), header.indexOf('const exact = primary')));
+  assert.equal(shared.length, 9);
+  assert.deepEqual(list(menu.slice(menu.indexOf('const SECTIONS = ['), menu.indexOf('function sectionRow'))), shared);
+});
+test('Research desks with their own source notes still end with the shared footer', () => {
+  const {JSDOM} = require('jsdom');
+  return Promise.all(['md-footer', 'edge-footer', 'quant-disclaimer'].map(async inside => {
+    const dom = new JSDOM(`<!doctype html><body data-fynx-terminal data-fynx-layout="standalone"><main><footer class="${inside}">Source notes</footer></main></body>`, {url: 'https://fynxnews.com/macro-desk', runScripts: 'outside-only'});
+    dom.window.eval(read('assets/js/company-products.js'));
+    await new Promise(resolve => dom.window.addEventListener('load', resolve));
+    const footer = dom.window.document.querySelector('#fynx-footer');
+    assert(footer && !footer.closest('main'), inside);
+    assert.equal(dom.window.document.querySelector('main footer').textContent, 'Source notes');
+    dom.window.close();
+  }));
 });

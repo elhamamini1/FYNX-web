@@ -1,5 +1,5 @@
 {
-  "assets/css/edge-radar.css": "20261224-black-1",
+  "assets/css/edge-radar.css": "20270101-pages-1",
   "assets/css/profile-v2.css": "20261226-home-photos-1",
   "assets/css/settings.css": "20261224-black-1",
   "assets/css/terminal-trader.css": "20261210-account-home-trader-1",
@@ -8,8 +8,8 @@
   "assets/js/account-ui.js": "20261212-phone-1",
   "assets/js/auto-news-ingest.js": "20261228-security-1",
   "assets/js/cloud-learning.js": "20261230-tools-1",
-  "assets/js/edge/app.js": "20261210-account-home-trader-1",
-  "assets/js/edge/render.js": "20261210-account-home-trader-1",
+  "assets/js/edge/app.js": "20270101-pages-1",
+  "assets/js/edge/render.js": "20270101-pages-1",
   "assets/js/intelligence-editorial-preferences.js": "20261210-account-home-trader-1",
   "assets/js/intelligence-workspace.js": "20261210-account-home-trader-1",
   "assets/js/intelligence.js": "20261229-fit-1",

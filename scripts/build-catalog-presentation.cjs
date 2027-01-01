@@ -9,9 +9,10 @@ function build(root=path.resolve(__dirname,'..')){
  html=html.replace(/<!-- extended-tools -->[\s\S]*?<!-- extended-tools -->/,'');
  // A full catalog rebuild may have already emitted this group without markers.
  html=html.replace(/<section class="fp-group" data-product-group id="products-more-tools"[^>]*>[\s\S]*?<\/section>/,'');
- const at=html.indexOf('</section>',html.indexOf('id="products-business"'));
+ // The long tools group runs across the page below the columns, so it never becomes one tall column.
+ const at=html.indexOf('<section class="fp-directory-end">');
  if(!html.includes('id="products-business"') || at<0)throw Error('Missing product sections');
- html=html.slice(0,at+10)+marker+added+marker+html.slice(at+10);
+ html=html.slice(0,at)+marker+added+marker+html.slice(at);
  const dom=new JSDOM(html,{includeNodeLocations:true}),edits=[];
  for(const item of groups.flatMap(g=>g.items)){
   const li=[...dom.window.document.querySelectorAll('[data-product-item]')].find(li=>li.querySelector('.fp-item-title')?.firstChild?.textContent.trim()===item.name);

@@ -190,3 +190,6 @@ body.macro-page .md-workspace,body.macro-page .md-ticker{font-family:Inter,Arial
 
 /* Black dark theme: these surfaces are shared with the white theme, which keeps the fallback value written in each rule. */
 :root{--dk-111412:#0a0a0a;--dk-1c211e:#161616}
+
+.md-age-note{margin:0 0 14px!important;padding:10px 14px;border-left:3px solid #b26a00;background:#fdf6ea;color:#4a3410;font-size:14px;line-height:1.5}
+html[data-theme=dark] .md-age-note{background:#1d1608;color:#f0dcb4}

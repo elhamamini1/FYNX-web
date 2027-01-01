@@ -77,7 +77,7 @@
       coverageText = card.querySelector('[data-edge-story-coverage]');
     }
     const story = M.marketStory({symbol, label: labelOf(symbol), edgeMarket: market, quote, desk: state.desk, headlines: state.headlines, bias, vol, digits: DIGITS[symbol] || 5});
-    head(body, 'THE STORY TODAY', story.title);
+    head(body, Date.now() - Date.parse(state.edge?.asOf) > 4 * 86400000 ? 'THE LAST PUBLISHED STORY' : 'THE STORY TODAY', story.title);
     const next = story.next;
     const fromEdge = next && [...(market.events?.next24h || []), ...(market.events?.restOfWeek || [])].includes(next);
     const time = Date.parse(next?.time);

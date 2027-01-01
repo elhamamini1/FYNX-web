@@ -96,7 +96,7 @@
     const partial = items.length !== rawItems.length;
     // A stale batch flag applies to the batch's original observation, not to a
     // newer separately sourced canonical quote from the Terminal ticker.
-    const session = i => window.FynxQuoteDisplay?.session?.(i.canonical ? i : {...i,delayed:true}, {}, !i.canonical && data.stale);
+    const session = i => window.FynxQuoteDisplay?.session?.(i.canonical ? i : {...i,delayed:true,source:i.source || 'Yahoo Finance'}, {}, !i.canonical && data.stale);
     const olderQuote = i => session(i)?.stale ?? (i.stale === true || (!i.canonical && data.stale === true) ||
       Date.now() - quoteTime(i) > MAX_SNAPSHOT_AGE);
     const olderCount = items.filter(olderQuote).length;
@@ -108,7 +108,10 @@
       const asOf = new Date(quoteTime(i)).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
       const ageNote = i.canonical ? 'Same quote as the market ticker' : olderQuote(i) ? 'Older sourced quote' : 'Delayed sourced quote';
       const info=session(i);
-      const status = info ? [info.stale?'Stale':info.label,info.market].filter(Boolean).join(' · ') : olderQuote(i) ? (i.stale || (!i.canonical && data.stale) ? 'Stale' : 'Older') : i.canonical && !i.delayed ? 'Indicative' : 'Delayed';
+      // A market without a known schedule (VIX, Nikkei, gold) keeps its last price between sessions. That is not a fault
+      // until the source flags it or the price is older than a long weekend.
+      const flagged = i.stale === true || (!i.canonical && data.stale === true) || Date.now() - quoteTime(i) > 5 * 86400000;
+      const status = info ? [info.stale?(flagged?'Stale':'Last quote'):info.label,info.market].filter(Boolean).join(' · ') : olderQuote(i) ? (i.stale || (!i.canonical && data.stale) ? 'Stale' : 'Older') : i.canonical && !i.delayed ? 'Indicative' : 'Delayed';
       const provider = i.canonical ? i.source || 'Market ticker' : 'Yahoo Finance';
       const basis = i.canonical ? i.basis : 'Previous close';
       const detail = [i.label + trendLabel, ageNote + ' as of ' + asOf, provider, basis, 'Checks every 15 minutes', 'Open in FYNX Terminal'].filter(Boolean).join(' · ');

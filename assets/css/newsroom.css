@@ -206,3 +206,8 @@ html body.newsroom-page .newsroom-footer { display: flex; justify-content: space
     top:min(112px,calc(100dvh - var(--rail-height,100dvh) - 20px));
   }
 }
+
+/* Who prepares the news, at the end of the page. */
+.nr-about-links{display:flex;flex-wrap:wrap;gap:6px 22px;margin:20px 0 0;font:600 13px/1.5 Arial,Helvetica,sans-serif}
+.nr-about-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--terminal-accent,#1f4d3a);text-decoration:underline;text-underline-offset:3px}
+html[data-theme=dark] .nr-about-links a{color:#a5d2ba}

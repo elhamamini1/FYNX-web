@@ -1,5 +1,23 @@
 # Changelog
 
+## 2027-01-01: Review of Markets & research and News & learning (25 pages)
+
+- Market strip: index closes were labelled "Stale" because the provider name was not passed to the quote check. They now read "Market closed · Last close". Other markets read "Last quote" until the source flags them or five days pass.
+- Edge Radar, Macro Desk: when the daily research is more than four days old, the page says how old it is. "Live" and "Today" labels were removed from that research. The brief no longer names one market as both strongest and weakest.
+- Edge Radar, Macro Desk, Quant Analyst and other research desks end with the shared footer. Edge Radar and Quant Analyst use the site's side margins.
+- Quant Analyst: hidden charts are no longer resized, which raised an error on every window change.
+- Calculators and guides show the same section row as the rest of the site.
+- Learn: Quiz and Glossary buttons. Company Intelligence: well-known companies to start from. Risk management: calculators and a checklist to tick. Trading psychology: bias test, coach and journal. Events and Originals: the useful part comes first. News: the two editorial links moved to the end of the page.
+- Tests: `scripts/test-page-content.cjs`, `scripts/test-live-pulse-recovery.cjs`, `tests/edge/engine.test.cjs`.
+
+## 2027-01-01: Products menu, FYNX websites and no old header on load
+
+- Products menu and `/products`: "More tools & desks" was one column of 52 long titles. It now runs across the full width with short names and opens with 12. "Show all 52" lists the rest, and search always looks through all of them.
+- A "FYNX websites" block lists every site together with its address: News, Trade, Wiki, Blog, Roadmap, Mobile tour, Wallet, Money, Docs and Funded. FYNX Practice Trading is listed there as FYNX Trade.
+- The older server-rendered header showed for a moment on every page load. A plain bar of the same size covers it until the shared header is complete. If the header script fails, the older header still appears.
+- The header's menu files are requested at the start of the page.
+- Files: `content/company-products.cjs`, `assets/js/company-products.js`, `assets/css/company-products.css`, `assets/js/site-theme-init.js`, `assets/css/terminal-header.css`. Tests: `scripts/test-company-products.cjs`, `scripts/test-page-content.cjs`, `scripts/test-directory-search.cjs`.
+
 ## 2026-12-31: Macro Desk policy rates during the BIS outage
 
 - The Macro Desk job reads daily policy rates from the BIS data portal file when the FYNX rates service is stale or down. It does so at most every six hours and never replaces an observation with an older one.

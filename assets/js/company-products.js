@@ -16,7 +16,7 @@
   const keywords=new Map((window.FynxCompanyProducts||[]).flatMap(group=>group.items.map(row=>[row.href,row.keywords])));
   const searchable=items.map(item=>{
    const href=item.querySelector('a')?.getAttribute('href');
-   const fields=Array.from(item.querySelectorAll('.fp-item-title, .fp-status, .fp-description'),field=>field.textContent);
+   const fields=Array.from(item.querySelectorAll('.fp-item-title, .fp-site, .fp-status, .fp-description'),field=>field.textContent);
    return {item,href,text:normalize([...fields,keywords.get(href)].join(' '))};
   });
   // Extend active searches only. Keep the curated directory available if
@@ -25,10 +25,25 @@
   const heading=element(featured?'h3':'h2','','Related tools & resources'),list=element('ul');
   extra.append(heading,list);extra.hidden=true;
   empty.after(extra);
+  // The long tools group opens with a few rows. Search always looks through all of it.
+  const long=groups.find(group=>group.id==='products-more-tools'||group.dataset.productGroup==='more-tools');
+  let expanded=false,more;
+  if(long){
+   more=element('button','fp-more');more.type='button';
+   more.addEventListener('click',()=>{expanded=!expanded;fold();});
+   long.append(more);
+  }
+  function fold(searching=!!search.value.trim()){
+   if(!long)return;
+   long.classList.toggle('fp-folded',!expanded&&!searching);
+   more.hidden=searching;more.setAttribute('aria-expanded',String(expanded));
+   more.textContent=expanded?'Show fewer':'Show all '+long.querySelectorAll('[data-product-item]').length;
+  }
   let library, loading;
   function filter(){
    const query=search.value.trim().slice(0,100),terms=normalize(query).split(' ').filter(Boolean);
    if(shortcuts)shortcuts.hidden=terms.length>0;
+   fold(terms.length>0);
    const lookup=terms.length && query.length>=2;
    if(lookup&&!library&&!loading){
     loading=import('./header-search.js?v=20261228-billionaires-1').then(async module=>{
@@ -88,9 +103,27 @@
   const search=element('input','fp-search');search.type='search';search.id='fp-menu-search';search.dataset.companyProductsSearch='';search.placeholder='Find a product…';
   searchWrap.append(label,search);top.append(heading,searchWrap,close);
   const layout=element('div','fp-menu-layout');const columns=element('div','fp-menu-groups');
-  const ordered=[['data-enterprise','company','products'],['research','intelligence-research','intelligence'],['tools','support','more-tools'],['media','industry','business']];
-  ordered.forEach(ids=>{const column=element('div','fp-menu-column');ids.forEach(id=>{const group=window.FynxCompanyProducts.find(value=>value.id===id);if(!group)return;const section=element('section','fp-group');section.dataset.productGroup='';section.append(element('h3','',group.title));const list=element('ul');group.items.forEach(item=>{if(window.FynxEditorial?.excludes(item.href))return;const li=element('li');li.dataset.productItem='';const a=element('a');a.href=item.href;const title=element('span','fp-item-title',item.name);a.append(title);if(item.status)a.append(element('span','fp-status',item.status));const desc=element('span','fp-description',item.description);a.append(desc);li.append(a);list.append(li);});section.append(list);column.append(section);});columns.append(column);});
-  const empty=element('p','fp-empty','No matches. Try a different product, topic or tool.');empty.dataset.productEmpty='';empty.hidden=true;layout.append(empty,columns);
+  const ordered=[['data-enterprise','products','company','support'],['research','media'],['tools','intelligence'],['intelligence-research','industry','business']];
+  function groupSection(id){
+   const group=window.FynxCompanyProducts.find(value=>value.id===id);if(!group)return null;
+   const section=element('section','fp-group');section.dataset.productGroup=id;
+   const list=element('ul');
+   group.items.forEach(item=>{
+    if(window.FynxEditorial?.excludes(item.href))return;
+    const li=element('li');li.dataset.productItem='';
+    const a=element('a');a.href=item.href;a.append(element('span','fp-item-title',item.name));
+    if(item.site)a.append(element('span','fp-site',item.site));
+    if(item.status)a.append(element('span','fp-status',item.status));
+    a.append(element('span','fp-description',item.description));li.append(a);list.append(li);
+   });
+   section.append(element('h3','',group.title),list);return section;
+  }
+  ordered.forEach(ids=>{const column=element('div','fp-menu-column');column.append(...ids.map(groupSection).filter(Boolean));columns.append(column);});
+  // Every FYNX website sits above the columns. The long tools list runs across the menu below them.
+  const websites=groupSection('websites'),moreTools=groupSection('more-tools');
+  if(websites)websites.classList.add('fp-websites');
+  if(moreTools)moreTools.classList.add('fp-wide');
+  const empty=element('p','fp-empty','No matches. Try a different product, topic or tool.');empty.dataset.productEmpty='';empty.hidden=true;layout.append(empty,...[websites,columns,moreTools].filter(Boolean));
   // Flagship product: a featured card above the columns, with a live-style preview of the terminal desks.
   const flagship=window.FynxCompanyProducts.flatMap(group=>group.items).find(item=>item.featured);
   if(flagship){const card=element('a','fp-featured');card.href=flagship.href;
@@ -167,7 +200,7 @@
     ['Market signals', [['Technical ratings','/markets/technical-ratings'],['Support and resistance','/markets/technical-levels'],['Options activity','/markets/options-activity'],['Seasonality','/markets/seasonality'],['Chart replay','/markets/chart-replay'],['Market ratios','/markets/ratios'],['Currency strength','/markets/currency-strength'],['Crypto sectors','/markets/crypto-sectors'],['Crypto what if','/markets/crypto-what-if']]],
     ['Watch & listen', [['Video','/video'],['Live & replays','/video#broadcasts'],['Audio & podcasts','/audio'],['Events and Q&A','/events'],['Watch & listen','/news#watch-listen']]],
     ['Tools & learning', [['Calculators','/calculator'],['Economic calendar','/calendar'],['Trading journal','/journal'],['Learn','/learn'],['FYNX for Schools','/schools'],['Research desk','/tools/research-desk'],['FYNX Data','https://data.fynxfinanceworld.com/'],['All resources','/explore']]],
-    ['Products', [['FYNX Terminal','/terminal'],['FYNX Practice Trading · Free simulator','https://www.fynxfunded.com/trade/demo'],['Compare offers','/compare'],['My briefing','/briefings'],['Advisor guides','/advisor'],['Plans','/pro'],['Member benefits','/member-benefits'],['Our apps','/apps'],['FYNX API','/api/'],['iPhone availability','/apps#iphone'],['iPhone app tour','https://site.fynxnews.com/'],['FYNX Data','https://data.fynxfinanceworld.com/'],['FYNX Enterprise','/enterprise/'],['All products','/products']]],
+    ['Products', [['FYNX Terminal','/terminal'],['FYNX Trade · Free simulator','https://www.fynxfunded.com/trade/demo'],['FYNX Wiki','/wiki'],['Compare offers','/compare'],['My briefing','/briefings'],['Advisor guides','/advisor'],['Plans','/pro'],['Member benefits','/member-benefits'],['Our apps','/apps'],['FYNX API','/api/'],['iPhone availability','/apps#iphone'],['iPhone app tour','https://site.fynxnews.com/'],['FYNX Data','https://data.fynxfinanceworld.com/'],['FYNX Enterprise','/enterprise/'],['All products','/products']]],
     ['Company & help', [['Help Center','/help'],['Submit a tip','/submit-a-tip'],['What’s new','/updates'],['About FYNX','/about'],['Founder','/founder'],['Careers','/careers'],['Press','/press'],['Contact & support','/contact'],['Accessibility','/accessibility'],['Data sources','/data-sources'],['Editorial policy','/intelligence/method#m2'],['AI use','/intelligence/method#m4'],['Corrections','/intelligence/method#m5'],['Commercial disclosures','/affiliate-disclosure'],['Cookie settings','/cookie-policy#cookie-settings']]],
     ['Commercial services', [['FYNX Funded · Paid evaluations paused','https://www.fynxfunded.com/'],['Partner directory · Affiliate links','/partners']]]
   ];
@@ -185,6 +218,10 @@
       foot = create('footer');
       body.append(foot);
     }
+    // Research desks keep their source notes in a footer inside the page. The shared footer follows the page.
+    const main = body.querySelector('main');
+    const inner = !foot && body.hasAttribute('data-fynx-terminal') && main;
+    if (inner) { foot = create('footer'); main.after(foot); }
     if (!foot) return;
     const legal = foot.querySelector('[data-fynx-legal]') || create('div', 'fynx-legal');
     if (!legal.hasAttribute('data-fynx-legal')) {
@@ -194,7 +231,7 @@
       legal.dataset.fynxLegal = '';
     }
     // Product-specific navigation and source notes remain in their original contexts.
-    const special = foot.matches('.md-footer,.quant-disclaimer') || /^\/(api|edge-radar)\//.test(location.pathname);
+    const special = !inner && (foot.matches('.md-footer,.quant-disclaimer') || /^\/(api|edge-radar)\//.test(location.pathname));
     const shared = special ? create('footer') : foot;
     if (special) foot.after(shared);
     shared.id = 'fynx-footer';

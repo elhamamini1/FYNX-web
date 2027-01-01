@@ -25,11 +25,32 @@
       document.head.append(link);
     }
   } else if (!/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:pro|terminal|funded)(?:[./-]|$)/i.test(location.pathname)) {
-    // Public pages: keep the server-rendered masthead's contents invisible (same size) until the shared header
-    // mounts, so the logo and links do not jump on load. terminal-header.js clears this; the timer is a fallback.
-    // fynx-public stays: terminal-header.css uses it to hold the header's final size until the shared header is ready.
-    document.documentElement.classList.add('masthead-boot','fynx-public');
-    setTimeout(()=>document.documentElement.classList.remove('masthead-boot'),2500);
+    // Public pages: the server-rendered masthead is an older fallback. Cover it with a plain bar of the final size
+    // (terminal-header.css) until the shared header mounts, so the old design never shows first.
+    // terminal-header.js clears this. fynx-public stays: terminal-header.css uses it to hold the header's final size.
+    const page = document.documentElement;
+    page.classList.add('masthead-boot','fynx-public');
+    // The fallback appears only if the shared header is missing or fails, not because a connection is slow.
+    const fallback = () => page.classList.remove('masthead-boot');
+    if (typeof document.addEventListener === 'function' && typeof window.addEventListener === 'function') {
+      document.addEventListener('DOMContentLoaded', () => { if (!document.querySelector('script[src*="terminal-header.js"]')) fallback(); }, {once: true});
+      window.addEventListener('load', () => setTimeout(fallback, 2500), {once: true});
+      setTimeout(fallback, 20000);
+    } else setTimeout(fallback, 2500);
+    // The menu is imported after the page is parsed. Fetch it now, so the header is complete on the first paint
+    // whenever the files are cached. Literal URLs, for the same reason as above.
+    for (const [rel, href] of [
+      ['preload', '/assets/css/public-menu.css?v=20270101-pages-1'],
+      ['modulepreload', '/assets/js/public-menu.js?v=20270101-pages-1'],
+      ['modulepreload', '/assets/js/public-sections.js?v=20261229-trade-2'],
+      ['modulepreload', '/assets/js/page-name.js?v=20261229-fit-1']
+    ]) {
+      const link = document.createElement('link');
+      link.rel = rel;
+      if (rel === 'preload') link.as = 'style';
+      link.href = href;
+      document.head.appendChild(link);
+    }
   }
   window.FynxPreferences = {
     getItem(key) { try { return localStorage.getItem(key); } catch { return null; } },

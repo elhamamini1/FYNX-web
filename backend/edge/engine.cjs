@@ -964,7 +964,7 @@ function dailyBrief(fits, next, timezone = "UTC") {
   if (first && second) sentences.push(fill(BRIEF_TEMPLATES.fits, { first: first.symbol, firstStrategy: first.strategyName, firstScore: first.score, second: second.symbol, secondStrategy: second.strategyName, secondScore: second.score }));
   else if (first) sentences.push(fill(BRIEF_TEMPLATES.oneFit, { first: first.symbol, firstStrategy: first.strategyName, firstScore: first.score }));
   else sentences.push(BRIEF_TEMPLATES.noFits);
-  const weakest = [...ranked].reverse().find((f) => f.score < EDGE_CONFIG.maybeThreshold && f !== first);
+  const weakest = [...ranked].reverse().find((f) => f.score < EDGE_CONFIG.maybeThreshold && f.symbol !== first?.symbol && f.symbol !== second?.symbol);
   if (weakest) sentences.push(fill(BRIEF_TEMPLATES.avoid, { market: weakest.symbol, score: weakest.score, count: weakest.sampleSize }));
   if (next) {
     let time;

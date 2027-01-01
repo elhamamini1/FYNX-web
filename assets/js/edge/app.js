@@ -1,4 +1,4 @@
-import * as view from './render.js?v=20261210-account-home-trader-1';
+import * as view from './render.js?v=20270101-pages-1';
 import { publishedResearch } from './public-research.js?v=20261113-shared-account-2';
 const researchService = window.FynxResearchService;
 const $=id=>document.getElementById(id),root=$('edge-main'),symbol=document.body.dataset.edgeSymbol;
@@ -82,6 +82,12 @@ function renderDetail(){const m=state.market;if(!m)return;const calendar=project
 function render(){symbol?renderDetail():renderMain();root.setAttribute('aria-busy','false');}
 function updateMeta(data){state.tz=data.publicResearch?(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'):(data.userTimezone||data.timeZone||state.tz);$('edge-updated').textContent=`${view.date(data.asOf,state.tz)} · ${state.tz} · ${data.guest?'PUBLIC RESEARCH':'YOUR RADAR'}`;if(!symbol&&!data.publicResearch)$('edge-brief').textContent=data.brief;const issues=[...(data.providerIssues||[]).filter(x=>typeof x==='string'),...Object.entries(data.providerStatus||{}).filter(([,p])=>p.status==='unavailable'||p.configured===false).map(([name])=>name==='vix'?'VIX unavailable':name==='calendar'?'Calendar unavailable':name==='quotes'?'Showing daily closes':name+' unavailable')];if(data.publicResearch){
   const ageLabel=Date.now()-Date.parse(data.generatedAt)>2*86400000?'Last published research':'Published research';
+  // Weekends and holidays explain up to four days. After that, tell readers the scores do not describe today.
+  const age=Math.floor((Date.now()-Date.parse(data.asOf))/86400000),old=age>4;
+  root.classList.toggle('edge-old',old);
+  let notice=$('edge-old-note');
+  if(old&&!notice){notice=document.createElement('p');notice.id='edge-old-note';notice.className='edge-old-note';notice.setAttribute('role','note');$('edge-status').before(notice);}
+  if(notice){notice.hidden=!old;if(old)notice.textContent=`This research is ${age} days old. Regimes, scores and positioning describe ${view.date(data.asOf,state.tz)}, not today. Live quotes on this page are current. New daily prices have not arrived from the provider.`;}
   status(`${ageLabel} · generated ${view.date(data.generatedAt,state.tz)} ${state.tz}. ${state.user?'Showing public markets and built-in strategies. ':''}${issues.slice(0,3).join(' · ')}`);
   if(data.sources?.length)$('edge-sources').textContent=data.sources.join(' · ');
   return;

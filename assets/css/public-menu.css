@@ -219,3 +219,17 @@ html body.fw-public:not(#x):not(#y):not(#z) .fw-header a.fw-trade:hover{ text-de
 @media(max-width:359px) {
  :is(.fw-header a.fw-trade,#phone-header a.phone-trade)::before{display:none}
 }
+
+/* Section row under the compact header (calculators, guides). Its space is reserved before the script runs. */
+html:not(.fynx-iphone) .fw-compact{position:relative;margin-bottom:45px;box-shadow:0 45px 0 0 #000}
+html body.fw-public.fw-public .fw-compact.fw-header.fw-header>nav.fw-row:not(#x):not(#y){grid-area:auto!important;justify-self:stretch!important;align-self:auto!important;display:block!important;width:100%!important;max-width:none!important;margin:0;padding:0}
+.fw-row{position:absolute;z-index:3;top:100%;left:0;right:0;height:45px;background:#000;border-top:1px solid #292929;box-sizing:border-box}
+html.fynx-iphone body.fw-public.fw-public .fw-compact.fw-header.fw-header>nav.fw-row:not(#x):not(#y){display:none!important}
+.fw-row>div{display:flex;align-items:stretch;gap:clamp(18px,2.15vw,31px);box-sizing:border-box;max-width:1320px;height:100%;margin:auto;padding:0 3vw;overflow-x:auto;scrollbar-width:none}
+.fw-row>div::-webkit-scrollbar{display:none}
+html body .fw-row :is(a,button){display:inline-flex;flex:none;align-items:center;margin:0;padding:0;border:0;border-radius:0;background:none;color:#f6f6f6!important;font:600 13px/1 Arial,Helvetica,sans-serif;text-decoration:none!important;white-space:nowrap;cursor:pointer}
+html body .fw-row :is(a,button):hover,html body .fw-row a[aria-current]{color:#fff!important;box-shadow:inset 0 -2px #fff}
+html body .fw-row :is(a,button):focus-visible{outline:2px solid #c6d7cd;outline-offset:-3px}
+.fw-row button{margin-left:auto!important}
+@media(max-width:767px){html body .fw-row :is(a,button){font-size:12px}}
+@media print{html body.fw-public.fw-public .fw-compact.fw-header.fw-header>nav.fw-row:not(#x):not(#y){display:none!important}html:not(.fynx-iphone) .fw-compact{margin-bottom:0;box-shadow:none}}

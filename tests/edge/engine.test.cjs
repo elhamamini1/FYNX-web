@@ -125,3 +125,10 @@ test('live correlation warnings reuse only matching 20-session cached coefficien
 test('imported return-only strategies never inherit a fictitious executable breakout plan',()=>{
   const source=bars(60),asOf=iso(60),plan=e.computeTradePlan({symbol:'EURUSD',asOf,state:e.computeRegime(source,asOf),bars:source,strategy:{id:'imported',name:'Imported returns',kind:'breakout',params:{},returns:[{date:iso(1),return:.01}]},accountEquity:10000});assert.equal(plan.available,false);assert.equal(plan.model,null);assert.equal(plan.riskPct,null);assert.equal(plan.riskAmount,null);assert.equal(plan.stopDistance,null);assert.equal(plan.entry,null);assert.match(plan.reason,/return-only/);
 });
+
+test('the daily brief never names one market as both the strongest and the weakest fit', () => {
+  const {dailyBrief} = require('../../backend/edge/engine.cjs');
+  const fit = (symbol, strategyName, score) => ({symbol, strategyName, score, sampleSize: 41});
+  assert.equal(dailyBrief([fit('EURJPY', 'ATR breakout', 47), fit('EURJPY', 'Mean reversion', 13)], null), 'EURJPY with ATR breakout is the strongest measured fit at 47.');
+  assert.match(dailyBrief([fit('EURJPY', 'ATR breakout', 47), fit('XAUUSD', 'Trend', 44), fit('EURJPY', 'Mean reversion', 13), fit('USDCAD', 'Trend', 20)], null), /USDCAD is the weakest/);
+});

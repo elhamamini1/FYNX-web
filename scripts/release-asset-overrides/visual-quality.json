@@ -1,13 +1,13 @@
 {
   "assets/css/edge-insights.css": "20261213-visuals-1",
-  "assets/css/fynx-toolkit.css": "20261226-black-2",
-  "assets/css/macro-desk.css": "20261226-black-2",
-  "assets/css/public-menu.css": "20261231-suite-1",
-  "assets/css/quant-analyst.css": "20261224-black-1",
+  "assets/css/fynx-toolkit.css": "20270101-pages-1",
+  "assets/css/macro-desk.css": "20270101-pages-1",
+  "assets/css/public-menu.css": "20270101-pages-1",
+  "assets/css/quant-analyst.css": "20270101-pages-1",
   "assets/js/coverage.js": "20261227-reader-proof-1",
   "assets/js/fynx-toolkit.js": "20261213-reader-2",
-  "assets/js/macro-desk/app.js": "20261213-visuals-1",
+  "assets/js/macro-desk/app.js": "20270101-pages-1",
   "assets/js/page-polish.js": "20261213-visuals-1",
-  "assets/js/quant/app.js": "20261213-visuals-1",
-  "assets/js/quant/public-history.js": "20261213-visuals-1"
+  "assets/js/quant/app.js": "20270101-pages-1",
+  "assets/js/quant/public-history.js": "20270101-pages-1"
 }
