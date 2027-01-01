@@ -102,7 +102,23 @@ function membershipSummary(plan, status) {
  }else if(status.hasBillingAccount)notes.push('Check Manage subscription for renewal details.');
  return notes.join(' ');
 }
-function updateAccess(){if(selected==='valuation')valuationEditor?.sync();if(selected==='export')for(const field of $('fields').querySelectorAll('[data-export-date-control]'))field.hidden=!entitled();const plan=state.plans?.[state.tier];$('membershipTitle').textContent=plan?(state.accessProvider==='owner'?(state.membershipLabel||'FYNX Owner — Lifetime Unlimited Access'):state.accessProvider==='apple'?'FYNX Pro · App Store':plan.name+' membership'):state.billingUnavailable?'Membership unavailable':user?'Free account':'Free to explore';$('membershipText').textContent=plan?membershipSummary(plan,state):state.billingUnavailable?(state.hasBillingAccount?'We could not verify your membership. Refresh to try again; Manage subscription remains available for payment details and cancellation.':'We could not verify your membership. Refresh to try again.'):'Explore headlines, lessons and standard tools. Choose a membership to read the full FYNX brief.';$('manageBilling').hidden=!state.hasBillingAccount;$('signIn').textContent=user?'Profile':'Sign in';$('signIn').href=user?'/profile':signInPath();$('accessMessage').replaceChildren();if(!user){$('accessMessage').append(node('span','Preview this tool for free. '));const a=node('a','Sign in to save work or choose a membership.');a.href=signInPath();$('accessMessage').append(a);}else if(state.billingUnavailable){$('accessMessage').textContent='Membership verification is temporarily unavailable. Refresh before using a paid tool.';}else if(!entitled()){$('accessMessage').textContent=`${catalog[selected][1]} or higher unlocks this tool. Choose a weekly or monthly membership above.`;}else $('accessMessage').textContent='Included in your membership.';paintPlanButtons(plan);updateNewsDraftLink();}
+function updateMembershipDevices(){
+ const note=$('accountDevices'),manage=$('manageApple');
+ if(!note||!manage)return;
+ const apple=state.appleSubscription===true||state.accessProvider==='apple';
+ manage.hidden=!apple;
+ if(apple){
+  const web=state.stripeTier||(state.accessProvider!=='apple'&&state.tier);
+  note.textContent=web?'Apple and web subscriptions are both active. Each renews separately. Check both providers before making changes.':
+    state.accessProvider==='apple'?'Your App Store membership includes Professional access on this account.':
+    'An Apple subscription is linked to this account. Shared web access is unavailable. Check with FYNX support before starting another plan.';
+ }else if(state.tier==='pro'&&state.sharing===true&&!['tester','owner'].includes(state.accessProvider)){
+  note.textContent='To use Professional on iPhone, sign in to this same FYNX account, open FYNX Pro and refresh membership.';
+ }else{
+  note.textContent='Using the iPhone app? Sign in with the same FYNX account. For an existing Apple purchase, open FYNX Pro on iPhone and restore it before refreshing here.';
+ }
+}
+function updateAccess(){updateMembershipDevices();if(selected==='valuation')valuationEditor?.sync();if(selected==='export')for(const field of $('fields').querySelectorAll('[data-export-date-control]'))field.hidden=!entitled();const plan=state.plans?.[state.tier];$('membershipTitle').textContent=plan?(state.accessProvider==='owner'?(state.membershipLabel||'FYNX Owner — Lifetime Unlimited Access'):state.accessProvider==='apple'?'FYNX Pro · App Store':plan.name+' membership'):state.billingUnavailable?'Membership unavailable':user?'Free account':'Free to explore';$('membershipText').textContent=plan?membershipSummary(plan,state):state.billingUnavailable?(state.hasBillingAccount?'We could not verify your membership. Refresh to try again; Manage subscription remains available for payment details and cancellation.':'We could not verify your membership. Refresh to try again.'):'Explore headlines, lessons and standard tools. Choose a membership to read the full FYNX brief.';$('manageBilling').hidden=!state.hasBillingAccount;$('signIn').textContent=user?'Profile':'Sign in';$('signIn').href=user?'/profile':signInPath();$('accessMessage').replaceChildren();if(!user){$('accessMessage').append(node('span','Preview this tool for free. '));const a=node('a','Sign in to save work or choose a membership.');a.href=signInPath();$('accessMessage').append(a);}else if(state.billingUnavailable){$('accessMessage').textContent='Membership verification is temporarily unavailable. Refresh before using a paid tool.';}else if(!entitled()){$('accessMessage').textContent=`${catalog[selected][1]} or higher unlocks this tool. Choose a weekly or monthly membership above.`;}else $('accessMessage').textContent='Included in your membership.';paintPlanButtons(plan);updateNewsDraftLink();}
 // This button only navigates. The Terminal verifies the current account again.
 function opensTerminal(tier){
  return tier===state.tier && !state.verificationRequired && !state.billingUnavailable &&
@@ -115,6 +131,7 @@ function paintPlanButtons(plan){
   free.href=user?'/profile':'/auth/signup?returnTo=%2Fhome';
  }
  for(const b of document.querySelectorAll('[data-plan]')){
+ if(state.appleSubscription&&!state.tier){b.textContent='Apple subscription active';b.disabled=true;continue;}
  const same=state.tier===b.dataset.plan, complimentary=state.accessProvider==='tester';
  const order=['starter','plus','pro'];
  const included=complimentary&&order.indexOf(state.tier)>order.indexOf(b.dataset.plan);

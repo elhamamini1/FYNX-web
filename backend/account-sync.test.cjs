@@ -82,3 +82,15 @@ await assert.rejects(service.handle({expectedUid:'alice',action:'mutate',mutatio
 await assert.doesNotReject(service.handle({expectedUid:'alice',action:'read',domains:['researchNotes']},unverified));
 const google={...ctx,auth:{uid:'alice',token:{firebase:{sign_in_provider:'google.com'}}}};
 await assert.doesNotReject(service.handle({expectedUid:'alice',action:'mutate',mutations:[op('researchNotes','n1',{title:'x'})]},google));});
+
+test('explicit membership refresh requests fresh provider state for this account only',async()=>{
+ const calls=[];
+ const service=createService({db:new FakeDB(),membership:async(uid,options)=>{calls.push([uid,options.force]);return {};}});
+ const ctx={auth:{uid:'alice',token:{email_verified:true}}};
+ const input={action:'membership',expectedUid:'alice'};
+ await service.handle(input,ctx);
+ await service.handle({...input,refresh:true},ctx);
+ await assert.rejects(service.handle({...input,refresh:'true'},ctx));
+ await assert.rejects(service.handle({...input,expectedUid:'bob',refresh:true},ctx));
+ assert.deepEqual(calls,[['alice',false],['alice',true]]);
+});
