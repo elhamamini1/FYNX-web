@@ -1,5 +1,15 @@
 # Changelog
 
+## 2027-01-01: Review of More tools & desks (52 pages)
+
+- Calendar: the calendar, holidays and market hours pages shown inside `/calendar` no longer repeat the whole FYNX header (`assets/js/module-loader.js`).
+- Required withdrawals: someone who turned 73 last year saw this year's amount next to last year's deadline. The page now shows December 31 and explains that two withdrawals may be due this year.
+- CME data checker: the July 1, 2027 date for reporting existing users, from CME's guidance.
+- Phones: Home, Calendar and Journal drop the page name beside Trade, so the account button keeps its full size.
+- Five product guides have the products menu, the shared footer and the same heading size as the rest of the site. Interest rates, Economic heatmap, Market holidays and Research topics no longer show a second row of links.
+- Research score: example buttons match the site.
+- Tests: `scripts/test-page-content.cjs`.
+
 ## 2027-01-01: Review of Market intelligence, By industry and Developers & business (23 pages)
 
 - Contact: a short form prepares an email in the visitor's own email app, or copies it. `/contact?topic=partnerships`, which the products menu uses, opens it on partnerships. The page sends nothing itself (`assets/js/contact-message.js`).

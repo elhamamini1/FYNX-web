@@ -137,3 +137,27 @@ test('Research tools that need typed figures offer an example', () => {
   for (const [file, id] of [['reconciliation', 'rc-example'], ['trade-flows', 'tf-example'], ['document-compare', 'mi-example'], ['private-capital', 'mi-example'], ['power-economics', 'mi-example'], ['offering-book', 'ob-example'], ['identifiers', 'mi-example']])
     for (const source of [`content/${file}.cjs`, `research/${file}.html`]) assert.ok(read(source).includes(`id="${id}"`), source);
 });
+test('Pages shown inside the calendar hide their own header', () => {
+  assert.match(read('assets/js/module-loader.js'), /fynx-embedded body[^{]*>\.fw-compact[^{]*\{display:none!important\}/);
+});
+test('Product guides end with the shared footer and keep their skip link first', () => {
+  for (const file of ['partnerships', 'financial-terminal', 'news/personalized-financial-news', 'tools/saved-research-workspace', 'tools/trading-account-analytics']) {
+    const html = read(file + '.html');
+    assert.match(html, /company-products:assets:start[\s\S]*assets\/js\/company-products\.js/, file);
+    assert.ok(html.indexOf('discovery-skip') < html.indexOf('fynx-products-launch"'), file);
+  }
+});
+test('Required withdrawals: each year of birth gets the right deadline', async () => {
+  const {JSDOM} = require('jsdom');
+  const dom = new JSDOM(read('tools/required-withdrawals.html').replace(/<script[\s\S]*?<\/script>/g, ''), {url: 'https://fynxnews.com/tools/required-withdrawals', runScripts: 'outside-only'}), w = dom.window;
+  const RealDate = w.Date; w.eval("{const D=Date;Date=class extends D{constructor(...a){super(...(a.length?a:['2027-01-15T12:00:00']))}static now(){return new D('2027-01-15T12:00:00').getTime()}}}");
+  for (const file of ['common', 'investing-core', 'investing-pages']) w.eval(read(`assets/js/desk/${file}.js`));
+  const doc = w.document, form = doc.querySelector('#rmd-form');
+  form.querySelector('select').value = 'owner'; form.querySelector('select').dispatchEvent(new w.Event('change', {bubbles: true}));
+  const show = year => { const field = [...form.querySelectorAll('input')].find(i => /born/i.test(i.closest('label')?.textContent || doc.querySelector(`label[for="${i.id}"]`)?.textContent || '')); field.value = year; form.dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true})); return doc.querySelector('#rmd-output').textContent; };
+  assert.match(show('1954'), /First due by\s*April 1, 2028/);
+  const second = show('1953'); assert.match(second, /December 31, 2027/); assert.match(second, /you must take two in 2027: that one by April 1, 2027/);
+  for (const year of ['1952', '1940']) { const text = show(year); assert.match(text, /December 31, 2027/, year); assert.doesNotMatch(text, /must take two|null|First due/, year); }
+  assert.match(show('1960'), /First due by\s*April 1, 2036/);
+  void RealDate; w.close();
+});

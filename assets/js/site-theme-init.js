@@ -40,7 +40,7 @@
     // The menu is imported after the page is parsed. Fetch it now, so the header is complete on the first paint
     // whenever the files are cached. Literal URLs, for the same reason as above.
     for (const [rel, href] of [
-      ['preload', '/assets/css/public-menu.css?v=20270101-intel-1'],
+      ['preload', '/assets/css/public-menu.css?v=20270101-more-1'],
       ['modulepreload', '/assets/js/public-menu.js?v=20270101-pages-1'],
       ['modulepreload', '/assets/js/public-sections.js?v=20261229-trade-2'],
       ['modulepreload', '/assets/js/page-name.js?v=20261229-fit-1']
