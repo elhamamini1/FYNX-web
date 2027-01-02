@@ -174,7 +174,7 @@ html body.fw-public #fw-dialog:not(#x) form input::placeholder{color:#b0b0b0;opa
 html body.fw-public:not(#x):not(#y) .fw-compact .fw-menu{margin:0!important;width:44px!important}
 .fw-public .fw-compact + header:has(> .nav > div:only-child){display:none!important}
 /* On phones the page name leaves room for the menu and search buttons; page-name.js shrinks or wraps it to fit. */
-@media(max-width:760px){html body:not(#x):not(#y):not(#z):not(#w) .fw-header:has(.fw-find) > .fx-named{max-width:calc(100vw - 176px)!important}
+@media(max-width:760px){html body:not(#x):not(#y):not(#z):not(#w) .fw-header:has(.fw-find) > .fx-named{max-width:calc(100vw - 212px)!important}
  html body.fw-public:not(#x):not(#y):not(#z) .fw-header .fw-start{gap:0}}
 /* Quick Subscribe opens the plan window (assets/js/quick-plans.js). */
 #fw-dialog .fw-plans{display:flex;align-items:center;min-height:52px;margin:0 0 28px;color:#b7e9cb!important;font:700 17px/1.3 Arial,Helvetica,sans-serif;text-decoration:none}

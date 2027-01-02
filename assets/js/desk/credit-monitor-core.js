@@ -18,11 +18,16 @@
     if (!scan?.stocks?.rows?.length || data?.unit !== 'USD thousands' || !data.companies) return [];
     const seen = new Map();
     for (const line of S.stocks(scan)) {
-      const {symbol, name, sector} = line, f = data.companies[symbol];
+      const {symbol, name, sector, volume} = line, f = data.companies[symbol];
       if (!f || !Number.isSafeInteger(f.cik) || f.cik < 1 || !Number.isInteger(f.year) ||
           ['Finance','Real Estate','Not classified'].includes(sector)) continue;
       const issuer = seen.get(f.cik);
-      if (issuer) { issuer.tickers.push(symbol); continue; }
+      if (issuer) {
+        // A listed note or preferred share can sort before the common stock. The most traded listing names the issuer.
+        if (finite(volume) && !(issuer.volume >= volume)) { Object.assign(issuer, {symbol, name, volume}); issuer.tickers.unshift(symbol); }
+        else issuer.tickers.push(symbol);
+        continue;
+      }
       const get = (k,i = 0) => finite(f[k]?.[i]) ? f[k][i] : null;
       const assets = get('assets'), ca = get('current'), cl = get('currentDebts');
       if (!(assets > 0)) continue;
@@ -37,7 +42,7 @@
         shortfall: current !== null && current < 1,
         negative: cash < 0 && finite(priorCash) && priorCash >= 0
       };
-      seen.set(f.cik, {symbol,name,sector,cik:f.cik,tickers:[symbol],year:f.year,
+      seen.set(f.cik, {symbol,name,sector,volume,cik:f.cik,tickers:[symbol],year:f.year,
         assets,ca,cl,current,prior,currentChange,leverage,previous,leverageChange,cash,priorCash,signals});
     }
     return [...seen.values()];

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2027-01-01: Review of Market intelligence, By industry and Developers & business (23 pages)
+
+- Contact: a short form prepares an email in the visitor's own email app, or copies it. `/contact?topic=partnerships`, which the products menu uses, opens it on partnerships. The page sends nothing itself (`assets/js/contact-message.js`).
+- Transaction reconciliation and the tariff scenario: "Try an example".
+- Corporate credit monitor: a company with several listings is named after its most traded one. Comcast appeared as "Comcast Holdings ZONES".
+- Market tables: "This year" was blank in the last days of December because one year of prices starts after the close it is measured from. The collector asks for two years and still keeps 260 sessions.
+- Phones: a long page name no longer touches the search button in the header.
+- API documentation: one footer instead of two. Contact, partner, legal and product guide pages no longer show a second, older row of links.
+- Real estate, Law and Taxes: clearer search titles and description. Compare documents: the four fields have names for screen readers.
+- Tests: `scripts/test-page-content.cjs`, `tests/desk/credit-monitor.test.cjs`.
+
 ## 2027-01-01: Review of Trading & finance tools and Advanced workspaces (24 pages)
 
 - Currency converter: "Use the ECB daily rate" loads the latest European Central Bank reference rate with its date. It fills an empty exchange rate, or the comparison field when a provider's rate is already typed. Replies that are old, future-dated or for another currency are refused.

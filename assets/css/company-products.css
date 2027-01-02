@@ -253,7 +253,7 @@ html body .fp-group .fp-more[hidden]{display:none}
 .calc-example[hidden]{display:none}
 html body .calc-example button{margin:0;width:auto;cursor:pointer}
 /* Calculators and tool guides kept a second, older header. The shared header and the breadcrumb cover its links. */
-html body>.fw-compact+header:is(.discovery-header,:has(+main.calculator-page),:has(a[href$="#tools"])){display:none}
+html body>.fw-compact+header:is(.discovery-header,.product-guide-header,:has(+main:is(.calculator-page,.contact-page,.partners-page,.legal-page)),:has(a[href$="#tools"])){display:none}
 html body[data-fynx-layout] .tool-profile.tool-profile .tool-profile-hero.tool-profile-hero h1{font-size:clamp(32px,3.4vw,44px)!important;line-height:1.1!important}
 /* This one stays as the "Back to Top" target, without its row of links. */
 html body>.fw-compact~.site-resource-header{height:0!important;min-height:0!important;margin-block:0!important;padding:0!important;border:0!important;overflow:hidden}

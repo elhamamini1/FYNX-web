@@ -115,3 +115,25 @@ test('Calculator examples name real fields, fill blank forms only and then calcu
 test('The plans page uses the shared public header', () => {
   for (const file of ['assets/js/terminal-header.js', 'assets/js/site-theme-init.js']) assert.match(read(file), /\(\?:terminal\|funded\)\(\?:\[/, file);
 });
+test('The contact form prepares an email, follows the topic in the address and sends nothing itself', async () => {
+  const {JSDOM} = require('jsdom'), script = read('assets/js/contact-message.js');
+  assert.doesNotMatch(script, /fetch\(|XMLHttpRequest|sendBeacon/);
+  const open = query => {
+    const dom = new JSDOM(read('contact.html').replace(/<script[\s\S]*?<\/script>/g, ''), {url: 'https://fynxnews.com/contact' + query, runScripts: 'outside-only'});
+    dom.window.eval(script); return dom;
+  };
+  const partner = open('?topic=partnerships'), form = partner.window.document.querySelector('[data-contact-form]');
+  assert.equal(form.elements.topic.value, 'partnerships');
+  assert.equal(form.querySelector('[data-for=business]').hidden, false); assert.equal(form.querySelector('[data-for=support]').hidden, true);
+  const other = open('?topic=unknown'), plain = other.window.document.querySelector('[data-contact-form]');
+  assert.equal(plain.elements.topic.value, 'product'); assert.equal(plain.querySelector('[data-for=business]').hidden, true);
+  let copied = ''; Object.defineProperty(other.window.navigator, 'clipboard', {value: {writeText: async text => { copied = text; }}});
+  plain.elements.page.value = '/tools/pip'; plain.elements.message.value = 'The result is blank.';
+  plain.querySelector('[data-contact-copy]').click(); await new Promise(r => setTimeout(r, 5));
+  assert.equal(copied, 'To: fynxteam5@gmail.com\nSubject: FYNX: Question about a product\n\nPage: /tools/pip\n\nThe result is blank.\n');
+  partner.window.close(); other.window.close();
+});
+test('Research tools that need typed figures offer an example', () => {
+  for (const [file, id] of [['reconciliation', 'rc-example'], ['trade-flows', 'tf-example'], ['document-compare', 'mi-example'], ['private-capital', 'mi-example'], ['power-economics', 'mi-example'], ['offering-book', 'ob-example'], ['identifiers', 'mi-example']])
+    for (const source of [`content/${file}.cjs`, `research/${file}.html`]) assert.ok(read(source).includes(`id="${id}"`), source);
+});

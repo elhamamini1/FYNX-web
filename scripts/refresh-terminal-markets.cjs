@@ -96,8 +96,9 @@ function parseChart(symbol, data, now) {
   };
 }
 async function yahoo(symbol, now, attempt = 0) {
+  // Two years, trimmed to 260 sessions: a one-year window starts after the close that "This year" is measured from.
   const host = attempt % 2 ? 'query2' : 'query1';
-  try { return parseChart(symbol, await fetchJSON(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1y&interval=1d&includePrePost=false`, {timeout: 15000}), now); }
+  try { return parseChart(symbol, await fetchJSON(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=2y&interval=1d&includePrePost=false`, {timeout: 15000}), now); }
   catch (error) { if (attempt < 2 && /HTTP (429|5\d\d)|fetch failed|timeout/i.test(error.message)) { await sleep(1500 * (attempt + 1)); return yahoo(symbol, now, attempt + 1); } throw error; }
 }
 async function fetchMarkets(previous, now) {

@@ -24,7 +24,7 @@ module.exports = `
         <label><span>Base duty (%)</span><input name="before" type="number" inputmode="decimal" min="0" max="1000" step="any" required></label>
         <label><span>Scenario duty (%)</span><input name="after" type="number" inputmode="decimal" min="0" max="1000" step="any" required></label>
       </fieldset>
-      <div class="md-commands"><button type="submit" class="md-primary">Compare costs</button><button type="reset">Clear</button></div>
+      <div class="md-commands"><button type="submit" class="md-primary">Compare costs</button><button type="button" id="tf-example">Try an example</button><button type="reset">Clear</button></div>
     </form>
     <div id="tf-costs" role="status" aria-atomic="true"></div>
     <p class="md-meta">Assumes the customs value equals the goods cost. Duty applies to that value alone. Enter freight, insurance and any other costs once in the second field. Rates, additional duties, taxes and fees are never looked up. This estimate cannot determine the amount due at entry.</p>

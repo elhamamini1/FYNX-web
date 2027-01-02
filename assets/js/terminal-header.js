@@ -30,7 +30,7 @@
   if (publicSite) {
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/assets/css/public-menu.css?v=20270101-pages-1';
+    style.href = '/assets/css/public-menu.css?v=20270101-intel-1';
     style.onload = style.onerror = () => { publicCss = true; revealMasthead(); };
     document.head.append(style);
   } else document.documentElement?.classList?.remove('masthead-boot');

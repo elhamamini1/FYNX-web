@@ -32,6 +32,15 @@ test('SEC screen deduplicates by CIK and computes matched-year ratios without ad
   assert.deepEqual(C.universe(scan,{...financials,unit:'USD'}),[]);
   assert.deepEqual(C.universe(null,financials),[]);
 });
+test('A company with several listings is named after the most traded one',()=>{
+  const row=(symbol,name,volume)=>[symbol,name,1,1,volume,1,'Energy'];
+  const lead=list=>C.universe({stocks:{rows:list}},{unit:'USD thousands',companies:Object.fromEntries(list.map(r=>[r[0],alpha]))})[0];
+  const note=row('AAZ','Alpha Notes',0), common=row('ALPH','Alpha Corp',900), small=row('ALPP','Alpha Preferred',5);
+  for (const list of [[note,common,small],[common,note,small],[small,note,common]]) {
+    const r=lead(list);
+    assert.deepEqual([r.symbol,r.name,r.tickers[0],r.tickers.length],['ALPH','Alpha Corp','ALPH',3]);
+  }
+});
 test('Deterioration screens require both observations and distinguish missing balances from zero',()=>{
   for (const signal of ['falling','rising','both','shortfall','negative']) {
     assert.deepEqual(C.screen(rows,{signal}).map(r=>r.symbol),['AAA']);

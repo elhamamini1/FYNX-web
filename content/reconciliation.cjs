@@ -23,6 +23,7 @@ module.exports = `<section class="rc" aria-label="Ledger reconciliation">
     <label><span>Currency for both ledgers</span><input type="text" id="rc-code" value="USD" autocomplete="off" maxlength="3" spellcheck="false"></label>
     <label><span>Allowed difference per ID</span><input type="text" id="rc-tolerance" value="0.00" inputmode="decimal" autocomplete="off"></label>
     <button type="button" class="md-primary" id="rc-compare">Compare ledgers</button>
+    <button type="button" id="rc-example">Try an example</button>
     <button type="button" id="rc-clear">Clear both</button>
   </div>
   <p class="md-meta" id="rc-status" role="status"></p>

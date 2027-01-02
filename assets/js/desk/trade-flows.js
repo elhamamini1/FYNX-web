@@ -39,6 +39,11 @@
       stat('Scenario landed cost', money(scenario.total), money(scenario.duty) + ' duty · ' + money(scenario.unit) + ' per unit'),
       stat('Change in cost', signed(delta), pct(change) + ' · ' + signed(perUnit) + ' per unit')), exportCost);
   });
+  // Hypothetical shipment: the rates are round numbers, not a quoted duty.
+  $('#tf-example').addEventListener('click', () => {
+    for (const [name, value] of Object.entries({customs: 50000, logistics: 4000, units: 1000, before: 5, after: 15})) form.elements[name].value = value;
+    form.requestSubmit();
+  });
   form.querySelector('fieldset').disabled = false;
 
   function workspace(data) {
