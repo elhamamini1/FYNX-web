@@ -127,6 +127,14 @@
   get('code').oninput = get('tolerance').oninput = invalidate;
   get('compare').onclick = compare;
   get('clear').onclick = () => { clear(); get('left').focus(); };
+  // Fictional ledgers with one exact match and one of each common problem.
+  get('example').onclick = () => {
+    clear();
+    get('left').value = 'Transaction ID,Amount\nINV-1001,1250.00\nINV-1002,480.50\nINV-1003,75.00\nINV-1003,75.00\nINV-1004,310.00';
+    get('right').value = 'Transaction ID,Amount\nINV-1001,1250.00\nINV-1002,480.05\nINV-1003,75.00\nINV-1005,92.40';
+    for (const key of keys) parse(key);
+    compare();
+  };
   get('filter').onchange = get('search').oninput = () => { page = 0; draw(); };
   for (const [key,step] of [['prev',-1],['next',1]]) get(key).onclick = () => {
     page += step; draw(); get('range').focus();

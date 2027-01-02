@@ -1,4 +1,8 @@
 {
+  "assets/css/research-score.css": "20270101-more-1",
+  "assets/js/contact-message.js": "20270101-intel-1",
+  "assets/js/desk/common.js": "20270101-more-1",
   "assets/js/desk/model.js": "20270101-pages-1",
-  "assets/js/edge/insights.js": "20270101-pages-1"
+  "assets/js/edge/insights.js": "20270101-pages-1",
+  "assets/js/example-values.js": "20270101-tools-1"
 }

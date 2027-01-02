@@ -22,6 +22,15 @@
     .email-link{color:#fff;text-decoration:underline;}
     .contact-item .email-link{max-width:100%;min-width:0;overflow-wrap:anywhere;}
     body:not(.dark-mode) .contact-card{background:rgba(0,0,0,.03);border-color:rgba(0,0,0,.16);} body:not(.dark-mode) .email-link{color:#000;}
+    .contact-form{display:grid;gap:14px;max-width:640px}
+    .contact-form label{display:grid;gap:6px;font-weight:600}
+    .contact-form label[hidden]{display:none}
+    .contact-form :is(input,select,textarea){width:100%;min-height:44px;box-sizing:border-box;padding:10px 12px;border:1px solid currentColor;border-color:rgba(128,128,128,.55);border-radius:6px;background:transparent;color:inherit;font:inherit;font-weight:400}
+    .contact-form select option{color:#111;background:#fff}
+    .contact-form textarea{resize:vertical}
+    .contact-actions{display:flex;flex-wrap:wrap;gap:10px}
+    .contact-hint{margin:0;font-size:.9rem;line-height:1.55;opacity:.8}
+    @media(max-width:600px){.contact-form :is(input,select,textarea){font-size:16px}}
       .nav-container a.logo{color:inherit;text-decoration:none;}
     .nav-container a.logo:focus-visible{outline:3px solid currentColor;outline-offset:4px;border-radius:4px;}
   </style>
@@ -102,6 +111,34 @@
   <main class="contact-page" id="contact-main" tabindex="-1">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Resources">Resources</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <h1>Financial Tools Support and FYNX Contact</h1>
+    <section class="contact-card" id="write">
+      <h2>Write to FYNX</h2>
+      <form class="contact-form" data-contact-form autocomplete="on">
+        <label>What is it about?
+          <select name="topic">
+            <option value="product">Question about a product</option>
+            <option value="account">Problem with my account or plan</option>
+            <option value="website">Something on the website is broken</option>
+            <option value="advertising">Advertising or sponsorship</option>
+            <option value="partnerships">Partnership or integration</option>
+          </select>
+        </label>
+        <label data-for="support">Page address or tool name (optional)
+          <input name="page" type="text" maxlength="200" placeholder="e.g. fynxnews.com/tools/pip">
+        </label>
+        <label data-for="business" hidden>Company and website
+          <input name="company" type="text" maxlength="200" autocomplete="organization" placeholder="e.g. Example Inc., example.com">
+        </label>
+        <label>Your message
+          <textarea name="message" rows="6" maxlength="1500" required></textarea>
+        </label>
+        <p class="contact-hint" data-contact-hint>Say what you did, what you expected and what happened. Leave out passwords, API keys and card numbers.</p>
+        <div class="contact-actions"><button type="submit">Open in my email app</button><button type="button" data-contact-copy>Copy message</button></div>
+        <p class="contact-hint" role="status" data-contact-status>Nothing is sent from this page. You send the email yourself to fynxteam5@gmail.com.</p>
+      </form>
+      <noscript>This form needs JavaScript. Use the email addresses below.</noscript>
+    </section>
+
     <section class="contact-card">
       <h2>Contact Details</h2>
       <div class="contact-item"><strong>Business name:</strong> FYNX Finance World</div>
@@ -116,9 +153,6 @@
       <div class="contact-item"><a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Service</a> · <a href="/cookie-policy">Cookie Policy</a> · <a href="/risk-disclosure">Risk Disclosure</a> · <a href="/affiliate-disclosure">Affiliate Disclosure</a> · <a href="/data-sources">Data Sources</a></div>
     </section>
 
-    <section class="contact-card contact-note">
-      For broker, funded-platform, advertising, or affiliate partnership inquiries, contact our team with your company name, offer type, and partnership details.
-    </section>
   <!-- discovery-related:start --><section class="resource-related" aria-label="Support resources"><div><span class="discovery-kicker">FYNX SUPPORT</span><h2>Useful next steps.</h2></div><div class="resource-related-links"><a href="/accessibility"><strong>Connection help</strong><span>Troubleshoot sign-in, charts and network access.</span></a><a href="/directory"><strong>Lightweight directory</strong><span>Browse public resources without JavaScript or sign-in.</span></a><a href="/partners"><strong>Partnership information</strong><span>Explore FYNX partnership opportunities.</span></a><a href="/explore"><strong>Explore the full library →</strong><span>Find tools, guides and market research by topic.</span></a></div></section><!-- discovery-related:end -->
 <!-- product-seo:start -->
 <section class="product-seo-content" data-product-seo="contact" aria-label="Product guide"><h2>Using Financial Tools Support and FYNX Contact</h2><p>Users who need help with a specific FYNX page or workflow.</p><section><h3>Make a support request reproducible</h3><p>Include the page address, device or browser, the step you took and the message you saw. For a calculator discrepancy, provide only non-sensitive sample inputs and the expected arithmetic. Account passwords, API secrets and full financial statements do not belong in a general contact message.</p></section><section><h2>Frequently asked questions</h2><details><summary>What should I include about a broken calculator?</summary><p>Name the tool and give a small, non-sensitive example of inputs, the result shown and what you expected. This is more useful than a claim that every result is wrong.</p></details><details><summary>Where do advertising or integration proposals go?</summary><p>Use the dedicated partnership inquiry page to describe the organization, scope and proposed relationship.</p></details></section><nav aria-label="Related FYNX products"><h2>Related tools and resources</h2><ul><li><a href="/partnerships">Financial Tools Advertising and Partnership Inquiries</a></li><li><a href="/about">Financial Research, Trading Tools and Education at FYNX</a></li><li><a href="/accessibility">accessibility</a></li></ul></nav><p class="product-seo-access">Public information. <a href="/risk-disclosure">Financial risk disclosure</a> · <a href="/data-sources">Data sources and limitations</a></p></section>
@@ -132,6 +166,7 @@
     </div>
     <div class="copyright">© 2026 FYNX Finance World. All rights reserved.</div>
   </footer>
+<script src="/assets/js/contact-message.js?v=20270101-intel-1" defer></script>
 <script type="module" src="/assets/js/account-sync.js?v=20261210-sync-quota-1"></script>
 </body>
 </html>

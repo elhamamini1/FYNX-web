@@ -365,6 +365,7 @@
   <link rel="stylesheet" href="/assets/site-design.css?v=20261224-black-1">
 
 <style>.scenario-link-status{margin:10px 0 0;font-size:13px;line-height:1.5;color:inherit;opacity:.85}.scenario-link-status:empty{display:none}.scenario-link-box{display:block;width:100%;box-sizing:border-box;margin-top:6px;font-size:16px;padding:10px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit}</style>
+<script src="/assets/js/example-values.js?v=20270101-tools-1" defer></script>
 <script src="/assets/js/scenario-link.js?v=20261111-scenario-privacy-4" defer></script>
 
 <!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"><script src="/assets/js/discovery.js?v=20261208-discovery-index-1" defer></script><!-- discovery-assets:end -->
@@ -506,6 +507,7 @@
               <button type="button" id="clearBtn"><i class="fas fa-broom"></i> Clear</button>
               <button type="button" id="shareScenarioBtn" data-scenario-fields="capital,entryPrice,exitPrice,feePercent,tradeType,targetProfit,stopPrice" data-scenario-optional="feePercent,targetProfit,stopPrice" data-scenario-run="calculateBtn"><i class="fas fa-link"></i> Copy scenario link</button>
             </div>
+          <p class="calc-example" data-calc-example='{"capital": "1000", "entryPrice": "65000", "exitPrice": "70000", "feePercent": "0.1"}' data-calc-run="calculateBtn" hidden>New to this? <button type="button">Fill in an example</button></p>
           </div>
         </div>
 

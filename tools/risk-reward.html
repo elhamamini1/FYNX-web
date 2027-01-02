@@ -437,6 +437,7 @@
 
 <link rel="stylesheet" href="/assets/css/api-calculator-pilot.css">
 <style>.scenario-link-status{margin:10px 0 0;font-size:13px;line-height:1.5;color:inherit;opacity:.85}.scenario-link-status:empty{display:none}.scenario-link-box{display:block;width:100%;box-sizing:border-box;margin-top:6px;font-size:16px;padding:10px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit}</style>
+<script src="/assets/js/example-values.js?v=20270101-tools-1" defer></script>
 <script src="/assets/js/scenario-link.js?v=20261129-decimal-1" defer></script>
 
 <!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"><script src="/assets/js/discovery.js?v=20261208-discovery-index-1" defer></script><!-- discovery-assets:end -->
@@ -540,6 +541,7 @@
             <button id="clearBtn" class="ghost"><i class="fa-solid fa-eraser"></i> Clear</button>
             <button class="ghost" id="shareScenarioBtn" type="button" data-scenario-decimal-input="true" data-scenario-percent-field="winRate" data-scenario-fields="entry,sl,tp,winRate" data-scenario-optional="winRate" data-scenario-run="calcBtn"><i class="fa-solid fa-link"></i> Copy scenario link</button>
           </div>
+          <p class="calc-example" data-calc-example='{"entry": "1.26750", "sl": "1.26500", "tp": "1.27500", "winRate": "40"}' data-calc-run="calcBtn" hidden>New to this? <button type="button">Fill in an example</button></p>
 
           <div class="msg" id="error" role="alert" aria-atomic="true"></div>
 
@@ -665,7 +667,7 @@
       </div>
 
       <div class="note" style="margin-top:14px;">
-        This web version matches your iOS logic: risk = |entry − stop|, reward = |take − entry|, R:R = reward / risk.
+        How it works: risk = |entry − stop|, reward = |target − entry|, and risk-to-reward = reward ÷ risk.
       </div>
     </div>
   <section class="tool-explainer" id="riskRewardCosts" aria-labelledby="riskRewardCostsTitle">

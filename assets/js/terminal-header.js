@@ -22,7 +22,7 @@
       .then(([navigation]) => navigation).catch(() => null);
   }
   const phone = phoneNavigation();
-  const publicSite = !/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:pro|terminal|funded)(?:[./-]|$)/i.test(location.pathname);
+  const publicSite = !/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:terminal|funded)(?:[./-]|$)/i.test(location.pathname);
   // site-theme-init.js hides the server-rendered masthead's contents (masthead-boot) until the public header has
   // mounted and its stylesheet has loaded, so the logo and links appear once, in place.
   let publicCss = !publicSite, publicMounted = false;
@@ -30,7 +30,7 @@
   if (publicSite) {
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/assets/css/public-menu.css?v=20270101-pages-1';
+    style.href = '/assets/css/public-menu.css?v=20270101-more-1';
     style.onload = style.onerror = () => { publicCss = true; revealMasthead(); };
     document.head.append(style);
   } else document.documentElement?.classList?.remove('masthead-boot');

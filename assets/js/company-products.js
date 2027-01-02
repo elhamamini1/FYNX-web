@@ -220,9 +220,10 @@
     }
     // Research desks keep their source notes in a footer inside the page. The shared footer follows the page.
     const main = body.querySelector('main');
-    const inner = !foot && body.hasAttribute('data-fynx-terminal') && main;
+    const inner = !foot && (body.hasAttribute('data-fynx-terminal') || body.querySelector('.fw-compact')) && main;
     if (inner) { foot = create('footer'); main.after(foot); }
-    if (!foot) return;
+    // API pages end with their own footer, links and risk notes.
+    if (!foot || /^\/api\//.test(location.pathname)) return;
     const legal = foot.querySelector('[data-fynx-legal]') || create('div', 'fynx-legal');
     if (!legal.hasAttribute('data-fynx-legal')) {
       const template = create('template');

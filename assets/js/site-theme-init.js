@@ -24,7 +24,7 @@
       link.href = href;
       document.head.append(link);
     }
-  } else if (!/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:pro|terminal|funded)(?:[./-]|$)/i.test(location.pathname)) {
+  } else if (!/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:terminal|funded)(?:[./-]|$)/i.test(location.pathname)) {
     // Public pages: the server-rendered masthead is an older fallback. Cover it with a plain bar of the final size
     // (terminal-header.css) until the shared header mounts, so the old design never shows first.
     // terminal-header.js clears this. fynx-public stays: terminal-header.css uses it to hold the header's final size.
@@ -40,7 +40,7 @@
     // The menu is imported after the page is parsed. Fetch it now, so the header is complete on the first paint
     // whenever the files are cached. Literal URLs, for the same reason as above.
     for (const [rel, href] of [
-      ['preload', '/assets/css/public-menu.css?v=20270101-pages-1'],
+      ['preload', '/assets/css/public-menu.css?v=20270101-more-1'],
       ['modulepreload', '/assets/js/public-menu.js?v=20270101-pages-1'],
       ['modulepreload', '/assets/js/public-sections.js?v=20261229-trade-2'],
       ['modulepreload', '/assets/js/page-name.js?v=20261229-fit-1']

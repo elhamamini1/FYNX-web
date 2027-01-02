@@ -83,3 +83,81 @@ test('Research desks with their own source notes still end with the shared foote
     dom.window.close();
   }));
 });
+test('A calculator without its own footer gets the shared one, and the embedded copy does not', async () => {
+  const {JSDOM} = require('jsdom');
+  const html = read('tools/fibonacci.html').replace(/<script[\s\S]*?<\/script>/g, '');
+  assert.doesNotMatch(html, /<footer/);
+  const dom = new JSDOM(html, {url: 'https://fynxnews.com/tools/fibonacci', runScripts: 'outside-only'});
+  dom.window.eval(read('assets/js/company-products.js'));
+  await new Promise(resolve => dom.window.addEventListener('load', resolve));
+  assert(dom.window.document.querySelector('#fynx-footer'));
+  dom.window.close();
+});
+test('Calculator examples name real fields, fill blank forms only and then calculate', () => {
+  const {JSDOM} = require('jsdom');
+  for (const tool of ['pip', 'risk-reward', 'crypto', 'stock', 'options']) {
+    const html = read(`tools/${tool}.html`);
+    assert.match(html, /assets\/js\/example-values\.js/, tool);
+    const dom = new JSDOM(html.replace(/<script[\s\S]*?<\/script>/g, ''), {runScripts: 'outside-only'}), doc = dom.window.document;
+    dom.window.eval(read('assets/js/example-values.js'));
+    const line = doc.querySelector('[data-calc-example]'), values = Object.entries(JSON.parse(line.dataset.calcExample));
+    assert.equal(line.hidden, false, tool);
+    let runs = 0; doc.getElementById(line.dataset.calcRun).addEventListener('click', () => runs++);
+    const first = doc.getElementById(values[0][0]);
+    first.value = '7'; line.querySelector('button').click();
+    assert.deepEqual([first.value, runs], ['7', 0], tool + ' replaced a typed value');
+    first.value = ''; line.querySelector('button').click();
+    for (const [id, value] of values) assert.equal(doc.getElementById(id).value, value, tool + ' ' + id);
+    assert.equal(runs, 1, tool);
+    dom.window.close();
+  }
+});
+test('The plans page uses the shared public header', () => {
+  for (const file of ['assets/js/terminal-header.js', 'assets/js/site-theme-init.js']) assert.match(read(file), /\(\?:terminal\|funded\)\(\?:\[/, file);
+});
+test('The contact form prepares an email, follows the topic in the address and sends nothing itself', async () => {
+  const {JSDOM} = require('jsdom'), script = read('assets/js/contact-message.js');
+  assert.doesNotMatch(script, /fetch\(|XMLHttpRequest|sendBeacon/);
+  const open = query => {
+    const dom = new JSDOM(read('contact.html').replace(/<script[\s\S]*?<\/script>/g, ''), {url: 'https://fynxnews.com/contact' + query, runScripts: 'outside-only'});
+    dom.window.eval(script); return dom;
+  };
+  const partner = open('?topic=partnerships'), form = partner.window.document.querySelector('[data-contact-form]');
+  assert.equal(form.elements.topic.value, 'partnerships');
+  assert.equal(form.querySelector('[data-for=business]').hidden, false); assert.equal(form.querySelector('[data-for=support]').hidden, true);
+  const other = open('?topic=unknown'), plain = other.window.document.querySelector('[data-contact-form]');
+  assert.equal(plain.elements.topic.value, 'product'); assert.equal(plain.querySelector('[data-for=business]').hidden, true);
+  let copied = ''; Object.defineProperty(other.window.navigator, 'clipboard', {value: {writeText: async text => { copied = text; }}});
+  plain.elements.page.value = '/tools/pip'; plain.elements.message.value = 'The result is blank.';
+  plain.querySelector('[data-contact-copy]').click(); await new Promise(r => setTimeout(r, 5));
+  assert.equal(copied, 'To: fynxteam5@gmail.com\nSubject: FYNX: Question about a product\n\nPage: /tools/pip\n\nThe result is blank.\n');
+  partner.window.close(); other.window.close();
+});
+test('Research tools that need typed figures offer an example', () => {
+  for (const [file, id] of [['reconciliation', 'rc-example'], ['trade-flows', 'tf-example'], ['document-compare', 'mi-example'], ['private-capital', 'mi-example'], ['power-economics', 'mi-example'], ['offering-book', 'ob-example'], ['identifiers', 'mi-example']])
+    for (const source of [`content/${file}.cjs`, `research/${file}.html`]) assert.ok(read(source).includes(`id="${id}"`), source);
+});
+test('Pages shown inside the calendar hide their own header', () => {
+  assert.match(read('assets/js/module-loader.js'), /fynx-embedded body[^{]*>\.fw-compact[^{]*\{display:none!important\}/);
+});
+test('Product guides end with the shared footer and keep their skip link first', () => {
+  for (const file of ['partnerships', 'financial-terminal', 'news/personalized-financial-news', 'tools/saved-research-workspace', 'tools/trading-account-analytics']) {
+    const html = read(file + '.html');
+    assert.match(html, /company-products:assets:start[\s\S]*assets\/js\/company-products\.js/, file);
+    assert.ok(html.indexOf('discovery-skip') < html.indexOf('fynx-products-launch"'), file);
+  }
+});
+test('Required withdrawals: each year of birth gets the right deadline', async () => {
+  const {JSDOM} = require('jsdom');
+  const dom = new JSDOM(read('tools/required-withdrawals.html').replace(/<script[\s\S]*?<\/script>/g, ''), {url: 'https://fynxnews.com/tools/required-withdrawals', runScripts: 'outside-only'}), w = dom.window;
+  const RealDate = w.Date; w.eval("{const D=Date;Date=class extends D{constructor(...a){super(...(a.length?a:['2027-01-15T12:00:00']))}static now(){return new D('2027-01-15T12:00:00').getTime()}}}");
+  for (const file of ['common', 'investing-core', 'investing-pages']) w.eval(read(`assets/js/desk/${file}.js`));
+  const doc = w.document, form = doc.querySelector('#rmd-form');
+  form.querySelector('select').value = 'owner'; form.querySelector('select').dispatchEvent(new w.Event('change', {bubbles: true}));
+  const show = year => { const field = [...form.querySelectorAll('input')].find(i => /born/i.test(i.closest('label')?.textContent || doc.querySelector(`label[for="${i.id}"]`)?.textContent || '')); field.value = year; form.dispatchEvent(new w.Event('submit', {bubbles: true, cancelable: true})); return doc.querySelector('#rmd-output').textContent; };
+  assert.match(show('1954'), /First due by\s*April 1, 2028/);
+  const second = show('1953'); assert.match(second, /December 31, 2027/); assert.match(second, /you must take two in 2027: that one by April 1, 2027/);
+  for (const year of ['1952', '1940']) { const text = show(year); assert.match(text, /December 31, 2027/, year); assert.doesNotMatch(text, /must take two|null|First due/, year); }
+  assert.match(show('1960'), /First due by\s*April 1, 2036/);
+  void RealDate; w.close();
+});

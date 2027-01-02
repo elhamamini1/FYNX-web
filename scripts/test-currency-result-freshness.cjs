@@ -289,3 +289,56 @@ test('a small nonzero reference-rate difference does not render as zero percent'
     dom.window.close();
   }
 });
+
+// The ECB daily rate: loaded only on request, checked, dated and never mistaken for the user's own rate.
+function setupEcb(reply) {
+  const dom = new JSDOM(page.replace(/<script[\s\S]*?<\/script>/g, ''), { url: 'https://www.fynxfinanceworld.com/tools/currency.html', runScripts: 'outside-only' }), w = dom.window;
+  const calls = [];
+  w.AbortSignal.timeout ??= () => undefined;
+  w.fetch = async url => { calls.push(url); return { ok: true, json: async () => reply(new URL(url).searchParams) }; };
+  w.eval(fs.readFileSync(path.join(__dirname, '../assets/js/currency-check.js'), 'utf8')); w.eval(controller);
+  const el = id => w.document.getElementById(id);
+  return { dom, el, calls, load: async () => { el('ecbRateBtn').click(); await new Promise(r => setTimeout(r, 10)); } };
+}
+const today = () => new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
+test('ECB rate fills an empty rate, is labelled with its date and keeps that label after a swap', async () => {
+  const { dom, el, calls, load } = setupEcb(q => ({ base: q.get('base'), date: today(), rates: { [q.get('symbols')]: 0.9 } }));
+  assert.equal(calls.length, 0);
+  await load();
+  assert.equal(el('customRate').value, '0.9');
+  assert.match(el('resultArea').textContent, /Enter an amount/);
+  el('amount').value = '200'; el('calculateBtn').click();
+  assert.match(el('resultArea').textContent, /200\.00 USD = 180\.00 EUR/);
+  assert.ok(el('resultArea').textContent.includes(`ECB daily reference rate, observed ${today()}`));
+  el('swapBtn').click();
+  assert.ok(el('resultArea').textContent.includes('ECB daily reference rate, observed'));
+  el('customRate').value = '0.8'; el('calculateBtn').click();
+  assert.match(el('resultArea').textContent, /Your manually entered rate/);
+  dom.window.close();
+});
+
+test('ECB rate goes beside a rate the user typed, never over it', async () => {
+  const { dom, el, load } = setupEcb(q => ({ base: q.get('base'), date: today(), rates: { [q.get('symbols')]: 0.9 } }));
+  el('amount').value = '100'; el('customRate').value = '0.81';
+  await load();
+  assert.equal(el('customRate').value, '0.81'); assert.equal(el('referenceRate').value, '0.9');
+  assert.match(el('resultArea').textContent, /10% markup/);
+  dom.window.close();
+});
+
+test('ECB replies that are old, future-dated, for another currency or unsupported are not used', async () => {
+  const day = 86400000, at = ms => new Date(Date.now() + ms).toISOString().slice(0, 10);
+  for (const reply of [{ base: 'USD', date: at(-9 * day), rates: { EUR: 0.9 } }, { base: 'USD', date: at(3 * day), rates: { EUR: 0.9 } },
+    { base: 'GBP', date: today(), rates: { EUR: 0.9 } }, { base: 'USD', date: today(), rates: { EUR: '0.9' } }, { base: 'USD', date: today(), rates: {} }]) {
+    const { dom, el, load } = setupEcb(() => reply);
+    await load();
+    assert.equal(el('customRate').value, '', JSON.stringify(reply));
+    assert.match(el('ecbRateStatus').textContent, /Couldn’t load/);
+    dom.window.close();
+  }
+  const { dom, el, calls, load } = setupEcb(() => ({}));
+  el('toCurrency').value = 'AED'; await load();
+  assert.equal(calls.length, 0); assert.match(el('ecbRateStatus').textContent, /does not publish a daily rate for AED/);
+  dom.window.close();
+});

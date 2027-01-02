@@ -55,7 +55,7 @@
   const metric = (label, value, foot, cls) => el('div', {class: 'metric'}, el('span', {class: 'metric-label'}, label), el('strong', {class: 'metric-value ' + (cls || '')}, value), foot ? el('span', {class: 'metric-foot'}, foot) : null);
   const metrics = list => el('div', {class: 'metric-grid'}, list.map(m => metric(...m)));
   const empty = (title, text, ...more) => el('div', {class: 'empty-state'}, el('h3', null, title), el('p', null, text), more);
-  const failed = (what, retry) => empty(what + ' is unavailable right now', 'The source could not be reached. No substitute figures are shown.', el('button', {type: 'button', class: 'secondary', onclick: retry}, 'Try again'));
+  const failed = (what, retry) => empty(what + (/rates$|figures$|prices$/i.test(what) ? ' are' : ' is') + ' unavailable right now', 'The source could not be reached. No substitute figures are shown.', el('button', {type: 'button', class: 'secondary', onclick: retry}, 'Try again'));
   const loading = text => el('p', {class: 'loading', role: 'status'}, text);
 
   // Spreadsheet programs run cells that start with = + - @, so those are neutralised unless they are plain numbers.

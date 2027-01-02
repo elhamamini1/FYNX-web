@@ -378,6 +378,7 @@
 <script src="/assets/js/calculator-decimal-input.js?v=20261129-1" defer></script>
 <script src="/assets/js/stock-purchase-budget.js?v=20261220-stock-budget-extra-cash-1" defer></script>
 <script src="/assets/js/stock-average-entry.js?v=20261209-sale-preview-1" defer></script>
+<script src="/assets/js/example-values.js?v=20270101-tools-1" defer></script>
 <script src="/assets/js/scenario-link.js?v=20261111-scenario-privacy-4" defer></script>
 
 <!-- discovery-assets:start --><link rel="stylesheet" href="/assets/discovery.css?v=20261224-black-1"><script src="/assets/js/discovery.js?v=20261208-discovery-index-1" defer></script><!-- discovery-assets:end -->
@@ -481,6 +482,7 @@
             <button class="btn btn-secondary" id="clearBtn"><i class="fas fa-broom"></i> Clear</button>
             <button class="btn btn-secondary" type="button" id="shareScenarioBtn" data-scenario-fields="accountSize,riskPercent,entryPrice,stopLoss" data-scenario-run="calculateBtn"><i class="fas fa-link"></i> Copy scenario link</button>
           </div>
+          <p class="calc-example" data-calc-example='{"accountSize": "10000", "riskPercent": "1", "entryPrice": "150.25", "stopLoss": "145"}' data-calc-run="calculateBtn" hidden>New to this? <button type="button">Fill in an example</button></p>
         </div>
 
         <div class="panel" id="calc-results" tabindex="-1">

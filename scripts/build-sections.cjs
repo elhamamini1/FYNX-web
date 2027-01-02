@@ -53,7 +53,7 @@ const PUZZLES_HEAD='<link rel="stylesheet" href="/assets/css/puzzles.css?v='+PUZ
 // page at build time so it is crawlable without JavaScript, plus the scripts and styles that power it.
 const SECTION_CONTENT={
   taxes:{title:'Tax Center: 2026 Tax Brackets, How to File & Tax Calculators',
-    description:'Check 2026 federal tax brackets, deductions and filing dates. Estimate income tax, capital gains, self-employment tax and quarterly payments with FYNX calculators.',
+    description:'Check 2026 federal tax brackets, deductions and filing dates. Estimate income tax, capital gains, self-employment and quarterly tax.',
     scripts:['tax-engine','tax-center'],css:'tax-center',version:'20261220-tax-center-1',
     faq:[['When can I file my 2026 return?','The IRS normally starts accepting returns in late January and announces the exact date in January. The deadline is April 15, 2027.'],
       ['Does a raise push all my income into a higher bracket?','No. Only the dollars above a bracket threshold are taxed at the higher rate.'],
@@ -158,7 +158,9 @@ const SECTION_TITLES={
   pictures:'World News in Pictures & Photo Essays',
   'daily-edition':'Daily News Edition',
   'weekly-edition':'Weekly News Edition',
-  'home-garden':'Home & Garden News'
+  'home-garden':'Home & Garden News',
+  law:'Law News: Courts, Lawsuits & Regulation',
+  'real-estate':'Real Estate News, Mortgage Rates & Calculators'
 };
 function sectionDescription(guide,topic){
   if(guide.length>=80||!topic?.terms?.length)return guide;
@@ -240,7 +242,7 @@ function build(root) {
     const {slug,label}=e;
     const extra=sectionContent(root,slug)||localContent(root,slug);
     // A place page links its hub and the places around it; the full list is on the hub and in the menu.
-    const name=extra?.heading||(slug==='united-states'?'US National News':label), title=esc(name), siblings=group.entries.filter(row=>row!==e&&(!extra?.related||row===group.entries[0]||extra.related.includes(row.slug)));
+    const name=extra?.heading||(slug==='united-states'?'US National News':label.replace(/ Home$/,'')), title=esc(name), siblings=group.entries.filter(row=>row!==e&&(!extra?.related||row===group.entries[0]||extra.related.includes(row.slug)));
     const isSport=group.title==='Sports';
     const topic=Object.hasOwn(TOPICS,slug)&&TOPICS[slug];
     const guide=isSport?sports[slug][0]:topic?topic.deck:guides[group.title];

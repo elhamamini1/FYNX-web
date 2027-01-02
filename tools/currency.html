@@ -476,7 +476,7 @@
   <main class="calculator-page">
 <!-- discovery-crumb:start --><div class="resource-wayfinding"><nav aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/explore?category=Tools">Tools</a></nav><div><a href="/explore">Find a resource</a><button type="button" data-save-resource>Save resource</button></div></div><!-- discovery-crumb:end -->
 <section class="hero">
-      <h1>Manual Currency Conversion and Exchange Rate Calculator</h1><p class="site-data-notice">Manual calculation · Enter a verified exchange rate. No live exchange-rate feed is connected.</p>
+      <h1>Manual Currency Conversion and Exchange Rate Calculator</h1><p class="site-data-notice">Enter the rate you were offered, or load the European Central Bank’s daily reference rate. Neither is a live quote.</p>
       <p class="subtitle">Calculate the converted amount and reverse rate, or compare two offers including fees.</p>
 
       <div class="panel-grid">
@@ -519,6 +519,8 @@
               <label for="customRate">Exchange Rate (Required)</label>
               <input id="customRate" aria-describedby="currency-rate-direction" type="number" inputmode="decimal" min="0" step="any" placeholder="Enter your verified exchange rate" />
               <div class="mini-note">Example: if 1 USD = 0.92 EUR, enter 0.92</div>
+              <button type="button" class="swap-btn" id="ecbRateBtn" aria-describedby="ecbRateStatus"><i class="fas fa-building-columns"></i> Use the ECB daily rate</button>
+              <div class="mini-note" id="ecbRateStatus" role="status">Loads the latest reference rate. If you already typed your provider’s rate, it goes in the field below for comparison.</div>
             </div>
 
             <div class="field-group">
@@ -546,7 +548,7 @@
       </div>
 
       <div class="footnote">
-        Logic: source amount × your entered rate. Results exclude provider fees and spreads. The calculator does not supply or verify market rates.
+        Logic: source amount × your entered rate. Results exclude provider fees and spreads. The ECB reference rate is published once each working day and is not a price you can trade at.
       </div>
     </section>
   <section id="currency-offers" class="tool-explainer" aria-labelledby="currency-offers-title" style="scroll-margin-top:6rem">
@@ -712,15 +714,15 @@
         <div class="big-result">${formatMoney(amount)} ${from} = ${formatMoney(converted)} ${to}</div>
         <div class="result-line"><strong>Rate:</strong> 1 ${from} = ${formatNumber(rate, 8)} ${to}</div>
         <div class="result-line"><strong>Reverse:</strong> 1 ${to} = ${formatNumber(reverseRate, 8)} ${from}</div>
-        <div class="result-line"><strong>Source:</strong> ${sameCurrency ? "Same currency (1:1)" : "Your manually entered rate · not a live quote"}</div>
+        <div class="result-line"><strong>Source:</strong> ${sameCurrency ? "Same currency (1:1)" : ecbDate(from, to, rate) ? `ECB daily reference rate, observed ${ecbDate(from, to, rate)} · not a live quote` : "Your manually entered rate · not a live quote"}</div>
         ${sameCurrency ? "" : providerCostHtml(amount, from, to, rate) + quickAmountsHtml(rows, from, to)}
       `;
-      announceConversion(`${formatMoney(amount)} ${from} equals ${formatMoney(converted)} ${to}. ${sameCurrency ? "Same currency; no exchange rate needed." : "Calculated at your manual rate."}`);
+      announceConversion(`${formatMoney(amount)} ${from} equals ${formatMoney(converted)} ${to}. ${sameCurrency ? "Same currency; no exchange rate needed." : ecbDate(from, to, rate) ? "Calculated at the ECB daily reference rate." : "Calculated at your manual rate."}`);
       const exportButton = resultArea.querySelector("[data-currency-quick-csv]");
       if (exportButton) exportButton.addEventListener("click", () => {
         if (!resultArea.contains(exportButton)) return;
         const status = resultArea.querySelector("[data-currency-quick-csv-status]");
-        const csv = quickAmountsCsv(rows, from, to, rate);
+        const csv = quickAmountsCsv(rows, from, to, rate, ecbDate(from, to, rate) ? `ecb_daily_reference_${ecbDate(from, to, rate)}` : undefined);
         if (csv === null) {
           status.textContent = "This Quick amounts table cannot be exported.";
           return;
@@ -782,17 +784,17 @@
       } else if (check.farApart) {
         warn = `<p class="cx-warn">The two rates are more than 50% apart. Check both are ${to} per 1 ${from} and that neither has a typo.</p>`;
       }
-      return `<div class="cx-card"><h3>Cost of your rate</h3>${body}${warn}<p>Reference rate: 1 ${from} = ${formatNumber(reference, 8)} ${to} (as you entered it, not a live quote).</p></div>`;
+      return `<div class="cx-card"><h3>Cost of your rate</h3>${body}${warn}<p>Reference rate: 1 ${from} = ${formatNumber(reference, 8)} ${to} (${ecbDate(from, to, reference) ? `ECB daily rate, observed ${ecbDate(from, to, reference)}` : "as you entered it"}, not a live quote).</p></div>`;
     }
 
     // Export the exact table inputs, not rounded display strings or provider comparisons.
-    function quickAmountsCsv(rows, from, to, rate) {
+    function quickAmountsCsv(rows, from, to, rate, source = "manual_not_live") {
       const positive = n => Number.isFinite(n) && n > 0;
       if (!/^[A-Z]{3}$/.test(from) || !/^[A-Z]{3}$/.test(to) || from === to ||
           !positive(rate) || !positive(1 / rate) || !rows.length ||
           !rows.every(r => [r.amount, r.forward, r.backward].every(positive))) return null;
       const header = "source_currency,target_currency,target_per_source,source_per_target,amount_in_either_input_currency,source_to_target_output,target_to_source_output,is_entered_amount,rate_source";
-      return [header, ...rows.map(r => [from, to, rate, 1 / rate, r.amount, r.forward, r.backward, r.yours ? "yes" : "no", "manual_not_live"].join(","))].join("\r\n") + "\r\n";
+      return [header, ...rows.map(r => [from, to, rate, 1 / rate, r.amount, r.forward, r.backward, r.yours ? "yes" : "no", source].join(","))].join("\r\n") + "\r\n";
     }
 
     function quickAmountsHtml(rows, from, to) {
@@ -804,7 +806,7 @@
         <tbody>${body}</tbody></table></div>
         <p>Same rate both ways (${to} to ${from} uses 1 ÷ your rate). Real providers usually quote a worse rate for the return trip.</p>
         <div class="actions"><button type="button" data-currency-quick-csv>Download Quick amounts (CSV)</button></div>
-        <p>Includes the manual rate and the amounts in this table, not live rates or provider fees. <span data-currency-quick-csv-status role="status" aria-atomic="true"></span></p></div>`;
+        <p>Includes this rate and the amounts in this table, not live rates or provider fees. <span data-currency-quick-csv-status role="status" aria-atomic="true"></span></p></div>`;
     }
 
     function updateRateDirection() {
@@ -857,7 +859,7 @@
       const rate = Number(customRateRaw);
       if (!customRateRaw || !Number.isFinite(rate) || rate <= 0) {
         resultArea.className = "result-box";
-        resultArea.textContent = "Enter a valid exchange rate greater than 0 from your chosen provider. No rate is supplied automatically.";
+        resultArea.textContent = "Enter a valid exchange rate greater than 0 from your chosen provider. No rate is supplied automatically; you can also load the ECB daily rate.";
         announceConversion(resultArea.textContent.trim());
         return;
       }
@@ -881,6 +883,53 @@
       announceConversion(message);
     }
 
+    // Optional ECB daily reference rate. Loaded only when the user asks for it, and always shown with its date.
+    const ecbBtn = document.getElementById("ecbRateBtn"), ecbStatus = document.getElementById("ecbRateStatus");
+    const ECB_HELP = ecbStatus ? ecbStatus.textContent : "";
+    const NOT_IN_ECB = ["AED", "SAR", "PKR", "AFN"];
+    let ecbRate = null, ecbRequest = 0;
+    // The observation date when this exact rate (or its inverse, after a swap) came from the ECB; otherwise "".
+    function ecbDate(from, to, rate) {
+      if (!ecbRate) return "";
+      const same = from === ecbRate.from && to === ecbRate.to && rate === ecbRate.value;
+      const swapped = from === ecbRate.to && to === ecbRate.from && rate === 1 / ecbRate.value;
+      return same || swapped ? ecbRate.date : "";
+    }
+    function resetEcb() {
+      ecbRequest++;
+      if (ecbStatus) ecbStatus.textContent = ECB_HELP;
+    }
+    async function fillEcbRate() {
+      const from = fromCurrency.value, to = toCurrency.value, request = ++ecbRequest;
+      if (from === to) { ecbStatus.textContent = "Same currency: no exchange rate is needed."; return; }
+      const missing = [from, to].find(code => NOT_IN_ECB.includes(code));
+      if (missing) { ecbStatus.textContent = `The ECB does not publish a daily rate for ${missing}. Enter your provider’s rate.`; return; }
+      ecbStatus.textContent = `Loading the ${from} to ${to} reference rate…`;
+      try {
+        const res = await fetch(`https://api.frankfurter.dev/v1/latest?base=${from}&symbols=${to}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
+        if (!res.ok) throw new Error("rate");
+        const data = await res.json(), value = data?.rates?.[to], date = data?.date;
+        const observed = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(date + "T00:00:00Z") : NaN, age = Date.now() - observed;
+        // Never fill in a rate for another currency, a future date or an observation older than a week.
+        if (data.base !== from || !Number.isFinite(value) || value <= 0 || !(age >= 0 && age <= 7 * 86400000)) throw new Error("rate");
+        if (request !== ecbRequest) return;
+        const typed = customRateInput.value.trim();
+        const compare = typed !== "" && !ecbDate(from, to, Number(typed));
+        ecbRate = { from, to, value, date };
+        (compare ? referenceRateInput : customRateInput).value = String(value);
+        ecbStatus.textContent = `1 ${from} = ${value} ${to}. ECB daily reference rate via Frankfurter, observed ${date}. ${compare ? "Added below, so you can see what your rate costs." : "Banks and card companies usually offer less than this."}`;
+        if (Number(amountInput.value) > 0) calculateConversion();
+        else {
+          calculatedInputs = null;
+          resultArea.className = "result-placeholder";
+          resultArea.textContent = "The rate is filled in. Enter an amount to convert.";
+        }
+      } catch (_) {
+        if (request === ecbRequest) ecbStatus.textContent = "Couldn’t load the ECB rate. Try again, or enter your provider’s rate.";
+      }
+    }
+    if (ecbBtn) ecbBtn.addEventListener("click", fillEcbRate);
+
     function clearForm() {
       calculatedInputs = null;
       amountInput.value = "";
@@ -892,9 +941,11 @@
       resultArea.textContent = "Your converted amount will appear here.";
       announceConversion("Conversion cleared.");
       updateRateDirection();
+      resetEcb();
     }
 
     function swapCurrencies() {
+      resetEcb();
       const currentFrom = fromCurrency.value;
       fromCurrency.value = toCurrency.value;
       toCurrency.value = currentFrom;
@@ -910,6 +961,7 @@
     }
 
     function resetRateForPair() {
+      resetEcb();
       calculatedInputs = null;
       updateRateDirection();
       customRateInput.value = "";

@@ -1,5 +1,36 @@
 # Changelog
 
+## 2027-01-01: Review of More tools & desks (52 pages)
+
+- Calendar: the calendar, holidays and market hours pages shown inside `/calendar` no longer repeat the whole FYNX header (`assets/js/module-loader.js`).
+- Required withdrawals: someone who turned 73 last year saw this year's amount next to last year's deadline. The page now shows December 31 and explains that two withdrawals may be due this year.
+- CME data checker: the July 1, 2027 date for reporting existing users, from CME's guidance.
+- Phones: Home, Calendar and Journal drop the page name beside Trade, so the account button keeps its full size.
+- Five product guides have the products menu, the shared footer and the same heading size as the rest of the site. Interest rates, Economic heatmap, Market holidays and Research topics no longer show a second row of links.
+- Research score: example buttons match the site.
+- Tests: `scripts/test-page-content.cjs`.
+
+## 2027-01-01: Review of Market intelligence, By industry and Developers & business (23 pages)
+
+- Contact: a short form prepares an email in the visitor's own email app, or copies it. `/contact?topic=partnerships`, which the products menu uses, opens it on partnerships. The page sends nothing itself (`assets/js/contact-message.js`).
+- Transaction reconciliation and the tariff scenario: "Try an example".
+- Corporate credit monitor: a company with several listings is named after its most traded one. Comcast appeared as "Comcast Holdings ZONES".
+- Market tables: "This year" was blank in the last days of December because one year of prices starts after the close it is measured from. The collector asks for two years and still keeps 260 sessions.
+- Phones: a long page name no longer touches the search button in the header.
+- API documentation: one footer instead of two. Contact, partner, legal and product guide pages no longer show a second, older row of links.
+- Real estate, Law and Taxes: clearer search titles and description. Compare documents: the four fields have names for screen readers.
+- Tests: `scripts/test-page-content.cjs`, `tests/desk/credit-monitor.test.cjs`.
+
+## 2027-01-01: Review of Trading & finance tools and Advanced workspaces (24 pages)
+
+- Currency converter: "Use the ECB daily rate" loads the latest European Central Bank reference rate with its date. It fills an empty exchange rate, or the comparison field when a provider's rate is already typed. Replies that are old, future-dated or for another currency are refused.
+- Pip, Risk/reward, Crypto, Stock and Options: "Fill in an example" on a blank form (`assets/js/example-values.js`). It never replaces a typed number.
+- Plans page (`/pro`): same header as the rest of the site.
+- Calculators, workspace guides and learning guides no longer show a second, older row of links under the header.
+- Advanced workspaces: the page said a tool could be previewed for free, but Run needs a membership. The text now says so.
+- Fibonacci: shared footer. Break-even: its form styles no longer reach the header and other buttons, and labels select their fields. Risk/reward: removed a developer note. Scenario comparison: shorter search description.
+- Tests: `scripts/test-page-content.cjs`, `scripts/test-currency-result-freshness.cjs`.
+
 ## 2027-01-01: Review of Markets & research and News & learning (25 pages)
 
 - Market strip: index closes were labelled "Stale" because the provider name was not passed to the quote check. They now read "Market closed · Last close". Other markets read "Last quote" until the source flags them or five days pass.

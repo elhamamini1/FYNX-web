@@ -29,7 +29,7 @@ module.exports = {
   },
   scenarios: {
     title: 'Trading Risk Scenario Comparison: Four Position Budgets',
-    intro: 'Compare four position sizes while keeping the same entry, stop, target and contract assumptions. See how changing the risk budget changes both modeled loss and reward.',
+    intro: 'Compare four position sizes with the same entry, stop, target and contract. See how the risk budget changes both modeled loss and reward.',
     sections: [
       ['Keep the trade assumption fixed', 'Enter the same balance, price levels, multiplier and conversion rate used by the position risk planner. This tool evaluates four risk budgets: one-half, one, one-and-a-half and two times the entered risk percentage. The model caps each scenario at 100% of balance; that computational boundary is not a recommended allocation.'],
       ['Compare exposure rather than just the upside', 'Each row shows risk budget, calculated units, loss at the stop, profit at the target and reward-to-risk ratio. With fixed price levels, increasing size scales both loss and profit, while the price-based ratio remains the same. Use the rows to understand the trade-off before recording your own decision. This is a deterministic comparison of entered assumptions, not a probability-weighted outcome model.']
