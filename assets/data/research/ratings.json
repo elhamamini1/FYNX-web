@@ -151,11 +151,36 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 79,
+     "band": "Above average",
+     "fiscalYearEnd": "2026-09-26",
+     "latestFiled": "2026-11-03",
+     "priceDate": "2026-12-31",
+     "price": 337.33,
+     "factors": {
+      "financialStrength": 50.5,
+      "revenueGrowth": 75.3,
+      "profitability": 100,
+      "valuation": 41,
+      "debtManagement": 82.4,
+      "cashFlow": 100,
+      "capitalEfficiency": 100,
+      "momentum": 85.3,
+      "earningsConsistency": 87.5,
+      "businessRisk": 73.4
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "Apple Inc.",
    "cik": 320193,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "MSFT": {
    "history": [
@@ -333,11 +358,36 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 79,
+     "band": "Above average",
+     "fiscalYearEnd": "2026-06-30",
+     "latestFiled": "2026-07-29",
+     "priceDate": "2026-12-31",
+     "price": 457.31,
+     "factors": {
+      "financialStrength": 70.1,
+      "revenueGrowth": 88.1,
+      "profitability": 100,
+      "valuation": 44.3,
+      "debtManagement": 97.4,
+      "cashFlow": 95.4,
+      "capitalEfficiency": 100,
+      "momentum": 37.6,
+      "earningsConsistency": 100,
+      "businessRisk": 48.4
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "MICROSOFT CORP",
    "cik": 789019,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "NVDA": {
    "history": [
@@ -540,11 +590,36 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 75,
+     "band": "Above average",
+     "fiscalYearEnd": "2026-01-25",
+     "latestFiled": "2026-02-25",
+     "priceDate": "2026-12-31",
+     "price": 134.85,
+     "factors": {
+      "financialStrength": 90.9,
+      "revenueGrowth": 100,
+      "profitability": 100,
+      "valuation": 45.4,
+      "debtManagement": 98.7,
+      "cashFlow": null,
+      "capitalEfficiency": 100,
+      "momentum": 17.4,
+      "earningsConsistency": 87.5,
+      "businessRisk": 15.9
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "NVIDIA CORP",
    "cik": 1045810,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "AMZN": {
    "history": [
@@ -672,11 +747,36 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 71,
+     "band": "Above average",
+     "fiscalYearEnd": "2025-12-31",
+     "latestFiled": "2026-02-06",
+     "priceDate": "2026-12-31",
+     "price": 270.02,
+     "factors": {
+      "financialStrength": 83.7,
+      "revenueGrowth": 79.5,
+      "profitability": 64.2,
+      "valuation": 33.2,
+      "debtManagement": 94.8,
+      "cashFlow": null,
+      "capitalEfficiency": 93.5,
+      "momentum": 63,
+      "earningsConsistency": 72.5,
+      "businessRisk": 55.8
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "AMAZON.COM, INC.",
    "cik": 1018724,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "GOOGL": {
    "history": [
@@ -829,11 +929,36 @@
      "changes": [
       "Market momentum rose from 23 to 31."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 77,
+     "band": "Above average",
+     "fiscalYearEnd": "2025-12-31",
+     "latestFiled": "2026-02-05",
+     "priceDate": "2026-12-31",
+     "price": 281.25,
+     "factors": {
+      "financialStrength": 78.3,
+      "revenueGrowth": 82.4,
+      "profitability": 100,
+      "valuation": 44.8,
+      "debtManagement": 96.6,
+      "cashFlow": 93.4,
+      "capitalEfficiency": 100,
+      "momentum": 33,
+      "earningsConsistency": 87.5,
+      "businessRisk": 41.3
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "Alphabet Inc.",
    "cik": 1652044,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "META": {
    "history": [
@@ -986,11 +1111,36 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 77,
+     "band": "Above average",
+     "fiscalYearEnd": "2025-12-31",
+     "latestFiled": "2026-01-29",
+     "priceDate": "2026-12-31",
+     "price": 703.13,
+     "factors": {
+      "financialStrength": 73.6,
+      "revenueGrowth": 95.2,
+      "profitability": 100,
+      "valuation": 44.1,
+      "debtManagement": 93,
+      "cashFlow": 98,
+      "capitalEfficiency": 100,
+      "momentum": 36.4,
+      "earningsConsistency": 72.5,
+      "businessRisk": 37.8
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "Meta Platforms, Inc.",
    "cik": 1326801,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "TSLA": {
    "history": [
@@ -1168,11 +1318,36 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 52,
+     "band": "Mixed",
+     "fiscalYearEnd": "2025-12-31",
+     "latestFiled": "2026-01-29",
+     "priceDate": "2026-12-31",
+     "price": 389.99,
+     "factors": {
+      "financialStrength": 92.2,
+      "revenueGrowth": 40,
+      "profitability": 56.9,
+      "valuation": 12.1,
+      "debtManagement": null,
+      "cashFlow": 77.8,
+      "capitalEfficiency": 41.3,
+      "momentum": 30.6,
+      "earningsConsistency": 72.5,
+      "businessRisk": 30.2
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "Tesla, Inc.",
    "cik": 1318605,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "JPM": {
    "history": [
@@ -1325,11 +1500,36 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 65,
+     "band": "Above average",
+     "fiscalYearEnd": "2025-12-31",
+     "latestFiled": "2026-02-13",
+     "priceDate": "2026-12-31",
+     "price": 305.29,
+     "factors": {
+      "financialStrength": 20.5,
+      "revenueGrowth": 61.7,
+      "profitability": 100,
+      "valuation": 75.6,
+      "debtManagement": null,
+      "cashFlow": null,
+      "capitalEfficiency": 54.6,
+      "momentum": 43.5,
+      "earningsConsistency": 87.5,
+      "businessRisk": 68.9
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "JPMORGAN CHASE & CO",
    "cik": 19617,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "V": {
    "history": [
@@ -1472,11 +1672,39 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": null,
+     "band": null,
+     "fiscalYearEnd": "2026-09-30",
+     "latestFiled": "2026-11-05",
+     "priceDate": "2026-12-31",
+     "price": 434.24,
+     "factors": {
+      "financialStrength": 61.9,
+      "revenueGrowth": 81.6,
+      "profitability": 100,
+      "valuation": null,
+      "debtManagement": 82.6,
+      "cashFlow": null,
+      "capitalEfficiency": 100,
+      "momentum": 75.6,
+      "earningsConsistency": 100,
+      "businessRisk": 71.7
+     },
+     "blockers": [
+      "Required factor not scored: valuation."
+     ],
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "VISA INC.",
    "cik": 1403161,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "WMT": {
    "history": [
@@ -1629,15 +1857,40 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 61,
+     "band": "Mixed",
+     "fiscalYearEnd": "2026-01-31",
+     "latestFiled": "2026-03-13",
+     "priceDate": "2026-12-31",
+     "price": 123.21,
+     "factors": {
+      "financialStrength": 49.2,
+      "revenueGrowth": 54.8,
+      "profitability": 38.8,
+      "valuation": 30.8,
+      "debtManagement": 88.3,
+      "cashFlow": 67.8,
+      "capitalEfficiency": 87.5,
+      "momentum": 65.3,
+      "earningsConsistency": 87.5,
+      "businessRisk": 61.4
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "Walmart Inc.",
    "cik": 104169,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "XOM": {
    "history": [],
-   "lastChecked": "2027-01-01T02:52:11.081Z",
+   "lastChecked": "2027-01-02T02:44:29.373Z",
    "lastError": "No supported US-GAAP annual facts were returned. Open the SEC filings for other accounting standards or custom tags."
   },
   "JNJ": {
@@ -1791,11 +2044,36 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 78,
+     "band": "Above average",
+     "fiscalYearEnd": "2025-12-28",
+     "latestFiled": "2026-02-11",
+     "priceDate": "2026-12-31",
+     "price": 257.09,
+     "factors": {
+      "financialStrength": 59.7,
+      "revenueGrowth": 58.1,
+      "profitability": 100,
+      "valuation": 53.2,
+      "debtManagement": 79.6,
+      "cashFlow": 96.1,
+      "capitalEfficiency": 100,
+      "momentum": 87.3,
+      "earningsConsistency": 72.5,
+      "businessRisk": 80.4
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "Johnson & Johnson",
    "cik": 200406,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "BRK-B": {
    "history": [
@@ -1966,11 +2244,39 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": null,
+     "band": null,
+     "fiscalYearEnd": "2025-12-31",
+     "latestFiled": "2026-03-02",
+     "priceDate": "2026-12-31",
+     "price": 587.01,
+     "factors": {
+      "financialStrength": 91.5,
+      "revenueGrowth": 43.4,
+      "profitability": 100,
+      "valuation": null,
+      "debtManagement": null,
+      "cashFlow": 84.2,
+      "capitalEfficiency": 60.6,
+      "momentum": 63.8,
+      "earningsConsistency": 70,
+      "businessRisk": 91.8
+     },
+     "blockers": [
+      "Required factor not scored: valuation."
+     ],
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "BERKSHIRE HATHAWAY INC",
    "cik": 1067983,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "AVGO": {
    "history": [
@@ -2123,11 +2429,36 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 76,
+     "band": "Above average",
+     "fiscalYearEnd": "2026-11-01",
+     "latestFiled": "2026-12-16",
+     "priceDate": "2026-12-31",
+     "price": 386.85,
+     "factors": {
+      "financialStrength": 68.3,
+      "revenueGrowth": 100,
+      "profitability": 100,
+      "valuation": 37.4,
+      "debtManagement": 83.2,
+      "cashFlow": 100,
+      "capitalEfficiency": 100,
+      "momentum": 37.9,
+      "earningsConsistency": 87.5,
+      "businessRisk": 25.4
+     },
+     "changes": [
+      "Market momentum rose from 30 to 38."
+     ]
     }
    ],
    "name": "Broadcom Inc.",
    "cik": 1730168,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "COST": {
    "history": [
@@ -2280,11 +2611,36 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 73,
+     "band": "Above average",
+     "fiscalYearEnd": "2026-08-30",
+     "latestFiled": "2026-10-07",
+     "priceDate": "2026-12-31",
+     "price": 1051.37,
+     "factors": {
+      "financialStrength": 86.4,
+      "revenueGrowth": 69.7,
+      "profitability": 39.8,
+      "valuation": 32.4,
+      "debtManagement": 95.2,
+      "cashFlow": 70.2,
+      "capitalEfficiency": 97.8,
+      "momentum": 84.7,
+      "earningsConsistency": 100,
+      "businessRisk": 73.9
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "COSTCO WHOLESALE CORP /NEW",
    "cik": 909832,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "NFLX": {
    "history": [
@@ -2416,7 +2772,7 @@
    ],
    "name": "Netflix, Inc.",
    "cik": 1065280,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "AMD": {
    "history": [
@@ -2473,7 +2829,7 @@
    ],
    "name": "ADVANCED MICRO DEVICES INC",
    "cik": 2488,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "DIS": {
    "history": [
@@ -2626,11 +2982,36 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 65,
+     "band": "Above average",
+     "fiscalYearEnd": "2026-10-03",
+     "latestFiled": "2026-11-17",
+     "priceDate": "2026-12-31",
+     "price": 133.12,
+     "factors": {
+      "financialStrength": 53.1,
+      "revenueGrowth": 60.6,
+      "profitability": 59.1,
+      "valuation": 60.8,
+      "debtManagement": 77.7,
+      "cashFlow": 84.5,
+      "capitalEfficiency": 56.3,
+      "momentum": 66.8,
+      "earningsConsistency": 72.5,
+      "businessRisk": 64
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "WALT DISNEY CO/",
    "cik": 1744489,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "KO": {
    "history": [
@@ -2683,11 +3064,36 @@
      "changes": [
       "No material change."
      ]
+    },
+    {
+     "date": "2027-01-02",
+     "version": "1.0.0",
+     "overall": 74,
+     "band": "Above average",
+     "fiscalYearEnd": "2025-12-31",
+     "latestFiled": "2026-02-20",
+     "priceDate": "2026-12-31",
+     "price": 93.24,
+     "factors": {
+      "financialStrength": 60.9,
+      "revenueGrowth": 43.9,
+      "profitability": 98.5,
+      "valuation": 36.1,
+      "debtManagement": null,
+      "cashFlow": 85.8,
+      "capitalEfficiency": 100,
+      "momentum": 95.8,
+      "earningsConsistency": 72.5,
+      "businessRisk": 87.7
+     },
+     "changes": [
+      "No material change."
+     ]
     }
    ],
    "name": "COCA COLA CO",
    "cik": 21344,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   },
   "BAC": {
    "history": [
@@ -2844,11 +3250,11 @@
    ],
    "name": "BANK OF AMERICA CORP /DE/",
    "cik": 70858,
-   "lastChecked": "2027-01-01T02:52:11.081Z"
+   "lastChecked": "2027-01-02T02:44:29.373Z"
   }
  },
  "schema": 1,
- "generatedAt": "2027-01-01T02:52:11.081Z",
+ "generatedAt": "2027-01-02T02:44:29.373Z",
  "methodology": "1.0.0",
  "universe": [
   "AAPL",
